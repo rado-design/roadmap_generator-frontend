@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { useAuthStore } from "../../shared/lib/authStore";
 import { apiClient } from "../../shared/lib/axios";
@@ -30,6 +30,16 @@ export function AppLayout({
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const clearAccessToken = useAuthStore((state) => state.clearAccessToken);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    document.documentElement.classList.add("app-shell-active");
+    document.body.classList.add("app-shell-active");
+    return () => {
+      document.documentElement.classList.remove("app-shell-active");
+      document.body.classList.remove("app-shell-active");
+    };
+  }, []);
+
   const handleLogout = async () => {
     setIsLoggingOut(true);
     setLogoutError(undefined);

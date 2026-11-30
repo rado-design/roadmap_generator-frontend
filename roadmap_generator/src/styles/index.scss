@@ -123,6 +123,11 @@ body {
   min-height: 100dvh;
 }
 
+html.app-shell-active,
+body.app-shell-active {
+  overflow: hidden;
+}
+
 #root {
   width: 100%;
   min-height: 111.111111dvh;

@@ -1,7 +1,9 @@
 .layout {
   display: flex;
   width: 100%;
-  height: 100dvh;
+  // Le zoom global est de 90 %, on compense sa hauteur pour que le shell
+  // remplisse visuellement la fenêtre sans créer un second scroll de page.
+  height: 111.111111dvh;
   min-height: 0;
   flex-direction: column;
   overflow: hidden;

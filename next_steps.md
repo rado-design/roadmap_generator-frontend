@@ -574,3 +574,6 @@ Ajouter chaque nouvelle action de reprise tout en bas, avec sa date. La dernièr
 ### 2026-11-30 — Après l’ajout du menu de profil
 
 - Vérifier le menu sur écran étroit et large, sa fermeture par clic extérieur ou Échap, les raccourcis vers chaque section et la confirmation de déconnexion.
+### 2026-11-30 — Après la correction du double défilement
+
+- Vérifier dans le navigateur desktop et mobile qu’il ne reste qu’une barre de défilement utile et que le footer arrive à la fin du contenu.

@@ -771,3 +771,8 @@ Une fonctionnalité ne passe ici à « terminée » qu'après vérification de s
 - Activation d’un menu depuis l’avatar avec l’identité de l’utilisateur, des raccourcis vers les sections de paramètres disponibles et la déconnexion.
 - La déconnexion garde sa confirmation stylée et n’apparaît plus dans la navigation latérale.
 - Les raccourcis ouvrent directement la section visée, y compris lorsque l’utilisateur est déjà dans les paramètres.
+### 2026-11-30 — Correction du double défilement
+
+- Le shell connecté bloque le défilement du document et garde le défilement dans la zone de contenu.
+- La hauteur du shell compense le zoom global à 90 %, ce qui évite une zone vide sous le contenu et le footer.
+- Vérification : `npm run build` réussi.
