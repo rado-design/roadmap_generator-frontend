@@ -818,13 +818,35 @@
 .objectivesProgressTrack { height: 8px; overflow: hidden; margin: 0 0 12px; border-radius: var(--radius-full); background: var(--color-surface-container-highest); }
 .objectivesProgressTrack > span { display: block; height: 100%; border-radius: inherit; background: #10b981; transition: width 180ms ease; }
 .timelineStep .objectives { display: grid; gap: 8px; margin: 0; }
-.timelineStep .objectives li { display: flex; min-height: 48px; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--color-outline-variant); border-radius: 12px; background: var(--color-surface-container-lowest); color: var(--color-on-surface); font-size: 14px; line-height: 21px; }
+.timelineStep .objectives li { display: grid; min-height: 48px; gap: 8px; padding: 12px 14px; border: 1px solid var(--color-outline-variant); border-radius: 12px; background: var(--color-surface-container-lowest); color: var(--color-on-surface); font-size: 14px; line-height: 21px; }
+.objectiveMain { display: flex; min-width: 0; align-items: flex-start; gap: 12px; cursor: pointer; }
+.objectiveMain > span { min-width: 0; }
 .objectiveCheckbox { position: relative; width: 19px; height: 19px; flex: none; appearance: none; border: 1.5px solid var(--color-outline); border-radius: 5px; background: transparent; cursor: pointer; }
+.objectiveCheckbox:disabled { cursor: wait; opacity: .7; }
 .objectiveCheckbox:checked { border-color: #10b981; background: #10b981; }
 .objectiveCheckbox:checked::after { position: absolute; top: 2px; left: 5px; width: 5px; height: 9px; transform: rotate(45deg); border: solid #fff; border-width: 0 2px 2px 0; content: ""; }
 .objectiveCheckbox:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .timelineStep .objectives li.objectiveCompleted { border-color: #a7ddc8; background: #eaf7f1; color: #458b75; }
-.objectiveCompleted > span { color: #458b75; text-decoration: line-through; text-decoration-thickness: 1px; }
+.objectiveCompleted .objectiveText { color: #458b75; text-decoration: line-through; text-decoration-thickness: 1px; }
+.objectiveDetails { display: grid; gap: 8px; margin-left: 31px; }
+.objectiveExample,
+.objectiveNote { color: var(--color-on-surface-variant); font-size: 13px; line-height: 19px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.objectiveExample strong,
+.objectiveNote strong { color: var(--color-on-surface); font-weight: 600; }
+.objectiveNote { padding: 9px 11px; border-left: 3px solid var(--color-primary); border-radius: 0 8px 8px 0; background: var(--color-surface-container-low); }
+.objectiveNoteToggle { display: inline-flex; width: fit-content; min-height: 30px; align-items: center; gap: 5px; padding: 4px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--color-primary); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
+.objectiveNoteToggle:hover { background: var(--color-primary-fixed); }
+.objectiveNoteToggle:disabled { cursor: not-allowed; opacity: .6; }
+.objectiveNoteToggle :global(.material-symbols-outlined) { font-size: 17px; }
+.objectiveNoteForm { display: grid; gap: 7px; }
+.objectiveNoteForm > label { font-size: 12px; font-weight: 600; }
+.objectiveNoteForm textarea { width: 100%; min-height: 70px; resize: vertical; padding: 9px 11px; border: 1px solid var(--color-outline-variant); border-radius: 9px; background: var(--color-surface-container-lowest); color: var(--color-on-surface); font: inherit; font-size: 13px; line-height: 19px; }
+.objectiveNoteForm textarea:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.objectiveNoteActions { display: flex; justify-content: flex-end; gap: 7px; }
+.objectiveNoteActions button { min-height: 30px; padding: 5px 10px; border: 1px solid var(--color-outline-variant); border-radius: 9px; background: var(--color-surface-container-lowest); color: var(--color-on-surface); font: inherit; font-size: 12px; cursor: pointer; }
+.objectiveNoteActions button[type="submit"] { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); }
+.objectiveNoteActions button:disabled { cursor: wait; opacity: .65; }
+.objectiveError { color: var(--color-error); font-size: 12px; line-height: 17px; }
 .stepResourcesSection { margin-top: 24px; }
 .resourcesToggle { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 1px solid var(--color-outline-variant); border-radius: 12px !important; background: var(--color-surface-container-lowest); color: var(--color-on-surface); text-align: left; cursor: pointer; }
 .resourcesToggle > span { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; }
@@ -880,4 +902,7 @@
 :global(:root[data-theme="dark"]) .stepResourcePreviewButton { border-color: var(--color-outline-variant); background: var(--color-surface-container-lowest); color: var(--color-on-surface); }
 :global(:root[data-theme="dark"]) .objectiveMarker { border-color: var(--color-outline); }
 :global(:root[data-theme="dark"]) .timelineStep .objectives li.objectiveCompleted { border-color: #34765f; background: #173b31; color: #a4ddc6; }
-:global(:root[data-theme="dark"]) .objectiveCompleted > span { color: #a4ddc6; }
+:global(:root[data-theme="dark"]) .objectiveCompleted .objectiveText { color: #a4ddc6; }
+:global(:root[data-theme="dark"]) .objectiveNoteForm textarea,
+:global(:root[data-theme="dark"]) .objectiveNoteActions button { border-color: var(--color-outline-variant); background: var(--color-surface-container-lowest); color: var(--color-on-surface); }
+:global(:root[data-theme="dark"]) .objectiveNoteActions button[type="submit"] { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); }

@@ -13,10 +13,12 @@ import {
   useUndoRoadmapAdaptation,
   useUndoAdaptedStep,
   useSetStepProgress,
+  useUpdateStepObjective,
   useSetRoadmapArchived,
   type RoadmapDetail,
   type RoadmapResource,
   type RoadmapStep,
+  type StepObjective,
   type StepAdjustment,
   type StepContent,
   type ResourceAdjustment,
@@ -1072,6 +1074,77 @@ function ResourceAdjustmentDialog({ roadmapId, step, onClose }: {
   );
 }
 
+function StepObjectiveItem({ roadmapId, stepId, objective, disabled }: {
+  roadmapId: number;
+  stepId: number;
+  objective: StepObjective;
+  disabled: boolean;
+}) {
+  const updateObjective = useUpdateStepObjective(roadmapId);
+  const [isEditingNote, setIsEditingNote] = useState(false);
+  const [noteDraft, setNoteDraft] = useState(objective.note ?? "");
+
+  useEffect(() => { setNoteDraft(objective.note ?? ""); }, [objective.note]);
+
+  const saveNote = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    updateObjective.mutate(
+      { stepId, objectiveId: objective.id, update: { note: noteDraft.trim() || null } },
+      { onSuccess: () => setIsEditingNote(false) },
+    );
+  };
+
+  const isCompleted = objective.status === "done";
+  return (
+    <li className={isCompleted ? styles.objectiveCompleted : ""}>
+      <label className={styles.objectiveMain}>
+        <input
+          className={styles.objectiveCheckbox}
+          type="checkbox"
+          checked={isCompleted}
+          disabled={disabled || updateObjective.isPending}
+          onChange={(event) => updateObjective.mutate({
+            stepId,
+            objectiveId: objective.id,
+            update: { status: event.target.checked ? "done" : "todo" },
+          })}
+          aria-label={`${isCompleted ? "Marquer comme à faire" : "Marquer comme terminé"} : ${objective.text}`}
+        />
+        <span className={styles.objectiveText}>{objective.text}</span>
+      </label>
+      <div className={styles.objectiveDetails}>
+        <p className={styles.objectiveExample}><strong>Exemple :</strong> {objective.example || "Aucun exemple n’est disponible pour cet objectif."}</p>
+        {objective.note && !isEditingNote ? <p className={styles.objectiveNote}><strong>Votre note :</strong> {objective.note}</p> : null}
+        {isEditingNote ? (
+          <form className={styles.objectiveNoteForm} onSubmit={saveNote}>
+            <label htmlFor={`objective-note-${roadmapId}-${objective.id}`}>Votre note</label>
+            <textarea
+              id={`objective-note-${roadmapId}-${objective.id}`}
+              value={noteDraft}
+              maxLength={2000}
+              rows={3}
+              onChange={(event) => setNoteDraft(event.target.value)}
+              disabled={updateObjective.isPending || disabled}
+              placeholder="Ajoutez une note personnelle pour cet objectif…"
+            />
+            <span className={styles.objectiveNoteActions}>
+              <button type="button" disabled={updateObjective.isPending} onClick={() => { setNoteDraft(objective.note ?? ""); setIsEditingNote(false); }}>Annuler</button>
+              <button type="submit" disabled={updateObjective.isPending || disabled}>
+                {updateObjective.isPending ? "Enregistrement…" : objective.note ? "Enregistrer" : "Ajouter la note"}
+              </button>
+            </span>
+          </form>
+        ) : (
+          <button className={styles.objectiveNoteToggle} type="button" disabled={disabled} onClick={() => setIsEditingNote(true)}>
+            <Icon name={objective.note ? "edit_note" : "add_comment"} />{objective.note ? "Modifier la note" : "Ajouter une note"}
+          </button>
+        )}
+        {updateObjective.isError ? <p className={styles.objectiveError} role="alert">{getActionError(updateObjective.error, "La mise à jour de cet objectif a échoué.")}</p> : null}
+      </div>
+    </li>
+  );
+}
+
 function StepCard({
   roadmapId,
   step,
@@ -1102,23 +1175,6 @@ function StepCard({
   allowAdjustment: boolean;
 }) {
   const [resourcesExpanded, setResourcesExpanded] = useState(true);
-  const objectiveStorageKey = `roadmap-objective-progress:${roadmapId}:${step.id}`;
-  const [completedObjectives, setCompletedObjectives] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem(objectiveStorageKey);
-      const parsed: unknown = saved ? JSON.parse(saved) : [];
-      return Array.isArray(parsed) && parsed.every((key) => typeof key === "string") ? parsed as string[] : [];
-    } catch {
-      return [];
-    }
-  });
-  useEffect(() => {
-    try {
-      localStorage.setItem(objectiveStorageKey, JSON.stringify(completedObjectives));
-    } catch {
-      // La progression reste disponible en mémoire si le stockage local est indisponible.
-    }
-  }, [completedObjectives, objectiveStorageKey]);
   const adjustmentHistoryQuery = useStepAdjustmentHistory(roadmapId, step.id);
   const individualHistoryItem = adjustmentHistoryQuery.data?.items.find((item) => item.restored_at === null);
   const individualVersion = individualHistoryItem ? mapIndividualHistoryItem(step, individualHistoryItem) : undefined;
@@ -1127,6 +1183,8 @@ function StepCard({
     : previousVersion;
   const isDone = step.progress.status === "done";
   const isActive = step.progress.status === "in_progress";
+  const objectives = step.objectives ?? [];
+  const completedObjectiveCount = objectives.filter((objective) => objective.status === "done").length;
 
   return (
     <article id={`step-${step.id}`} className={`${styles.timelineStep} ${isActive ? styles.activeStep : ""}`}>
@@ -1172,26 +1230,17 @@ function StepCard({
           {allowAdjustment && step.progress.status !== "todo" ? <p className={styles.noStepResources}>Remettez l’étape « À faire » pour régénérer son contenu.</p> : null}
         </div>
         <p className={styles.stepDescription}>{step.description}</p>
-        {step.learning_objectives.length > 0 ? (
+        {objectives.length > 0 ? (
           <section className={styles.objectivesSection} aria-label="Objectifs de l’étape">
             <div className={styles.objectivesHeading}>
               <h4>Objectifs de l’étape</h4>
-              <span>{completedObjectives.filter((key) => step.learning_objectives.some((objective, index) => key === `${index}:${objective}`)).length} / {step.learning_objectives.length} terminés</span>
+              <span>{completedObjectiveCount} / {objectives.length} terminés</span>
             </div>
-            <div className={styles.objectivesProgressTrack} role="progressbar" aria-label={`Progression des objectifs de l’étape ${stepNumber}`} aria-valuemin={0} aria-valuemax={step.learning_objectives.length} aria-valuenow={step.learning_objectives.filter((objective, index) => completedObjectives.includes(`${index}:${objective}`)).length}>
-              <span style={{ width: `${step.learning_objectives.length ? step.learning_objectives.filter((objective, index) => completedObjectives.includes(`${index}:${objective}`)).length / step.learning_objectives.length * 100 : 0}%` }} />
+            <div className={styles.objectivesProgressTrack} role="progressbar" aria-label={`Progression des objectifs de l’étape ${stepNumber}`} aria-valuemin={0} aria-valuemax={objectives.length} aria-valuenow={completedObjectiveCount}>
+              <span style={{ width: `${objectives.length ? completedObjectiveCount / objectives.length * 100 : 0}%` }} />
             </div>
             <ul className={styles.objectives}>
-              {step.learning_objectives.map((objective, index) => {
-                const objectiveKey = `${index}:${objective}`;
-                const checked = completedObjectives.includes(objectiveKey);
-                return (
-                  <li key={`${step.id}-${index}`} className={checked ? styles.objectiveCompleted : ""}>
-                    <input className={styles.objectiveCheckbox} type="checkbox" checked={checked} onChange={() => setCompletedObjectives((current) => checked ? current.filter((key) => key !== objectiveKey) : [...current, objectiveKey])} aria-label={`Objectif terminé : ${objective}`} />
-                    <span>{objective}</span>
-                  </li>
-                );
-              })}
+              {objectives.map((objective) => <StepObjectiveItem key={objective.id} roadmapId={roadmapId} stepId={step.id} objective={objective} disabled={isUpdating} />)}
             </ul>
           </section>
         ) : null}

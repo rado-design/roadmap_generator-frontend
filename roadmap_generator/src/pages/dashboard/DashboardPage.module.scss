@@ -89,6 +89,8 @@
 
 .dashboardGrid {
   display: grid;
+  width: 100%;
+  min-width: 0;
   grid-template-areas: "completion counts actions" "recent recent status";
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: minmax(350px, auto) minmax(350px, auto);
@@ -241,9 +243,42 @@
   .countIcon { width: 30px; height: 30px; }
   .categoryChart { justify-content: flex-start; }
   .sectionHeading { align-items: flex-start; flex-direction: column; gap: 8px; padding-inline: 14px; }
-  .roadmapTable { min-width: 620px; }
-  .roadmapTable th:first-child,
-  .roadmapTable td:first-child { padding-left: 14px; }
+  .recentPanel,
+  .tableWrap { min-width: 0; max-width: 100%; }
+  .tableWrap { overflow: visible; }
+  .roadmapTable { display: block; width: 100%; min-width: 0; table-layout: fixed; }
+  .roadmapTable thead { display: none; }
+  .roadmapTable tbody { display: grid; gap: 8px; padding: 0 12px 12px; }
+  .roadmapTable tr {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-surface-container);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-container-lowest);
+  }
+  .roadmapTable td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .roadmapTable td:first-child { grid-column: 1; grid-row: 1; padding-left: 0; }
+  .roadmapTable td:nth-child(2) { grid-column: 1; grid-row: 2; }
+  .roadmapTable td:nth-child(2)::before { content: "Étapes : "; }
+  .roadmapTable td:nth-child(3) { grid-column: 1; grid-row: 3; }
+  .roadmapTable td:nth-child(3)::before { content: "Progression : "; }
+  .roadmapTable td:nth-child(4) { grid-column: 1; grid-row: 4; }
+  .roadmapTable td:nth-child(4)::before { content: "Créée le : "; }
+  .roadmapTable td:nth-child(5) { grid-column: 2; grid-row: 1 / span 3; align-self: center; padding-right: 0; }
+  .tableRoadmapLink { min-width: 0; }
+  .tableRoadmapLink strong,
+  .tableRoadmapLink span { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .tableProgress { min-width: 0; }
   .statusPanel { display: block; min-height: 300px; }
 }
 

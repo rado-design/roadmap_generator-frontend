@@ -10,6 +10,8 @@
   background: var(--color-surface-container-low);
 }
 
+.mobileNavigation { display: none; }
+
 .workspaceIdentity {
   display: flex;
   min-height: 48px;
@@ -111,48 +113,71 @@
   color: var(--color-on-primary-container);
 }
 
-.logoutLink { color: var(--color-error); }
-.logoutLink:hover:not(:disabled) { background: var(--color-error-container); color: var(--color-on-error-container); }
-
 .navIcon {
   flex: none;
   font-size: var(--icon-size-sm);
 }
 
-.logoutError {
-  padding: 8px;
-  border-radius: var(--radius-lg);
-  background: var(--color-error-container);
-  color: var(--color-on-error-container);
-  font-size: 12px;
-  line-height: 16px;
-}
-
 @media (max-width: 899px) {
   .sidebar {
-    position: fixed;
-    z-index: 30;
-    inset: 0 auto 0 0;
-    width: min(288px, calc(100vw - 56px));
-    height: 100dvh;
-    min-height: 0;
-    box-shadow: var(--shadow-sm);
-    transform: translateX(-105%);
-    transition:
-      transform 200ms ease-out,
-      visibility 200ms;
-    visibility: hidden;
+    display: none;
   }
 
-  .mobileOpen {
-    transform: translateX(0);
-    visibility: visible;
+  .mobileNavigation {
+    position: fixed;
+    z-index: 1000;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-width: 100vw;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 4px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-outline-variant);
+    background: var(--color-surface-container-lowest);
+    box-shadow: 0 -4px 16px rgb(20 42 54 / 8%);
+  }
+
+  .mobileNavLink {
+    display: flex;
+    min-width: 0;
+    min-height: 54px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 5px 2px;
+    border-radius: var(--radius-lg);
+    color: var(--color-on-surface-variant);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    text-decoration: none;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  .mobileNavLink .navIcon { font-size: 21px; }
+
+  .mobileNavLink:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+
+  .mobileActive,
+  .mobileActive:hover {
+    background: var(--color-primary-container);
+    color: var(--color-on-primary-container);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
-  .navLink {
+  .navLink,
+  .mobileNavLink {
     transition: none;
   }
 }

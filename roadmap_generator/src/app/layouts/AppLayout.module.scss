@@ -39,30 +39,35 @@
   padding-bottom: 16px;
 }
 
-.backdrop {
-  display: none;
-}
+.mobileFooter { display: none; }
+.desktopFooter { flex: none; }
 
 @media (max-width: 899px) {
   .shell {
     display: block;
+    overflow: visible;
   }
 
-  .workspace { height: 100%; }
+  .workspace {
+    height: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
 
   .main {
-    height: 100%;
-    padding: 24px 16px 32px;
+    flex: none;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    padding: 24px 16px 12px;
   }
 
-  .backdrop {
-    position: fixed;
-    z-index: 20;
-    inset: 0;
+  .desktopFooter { display: none; }
+  .mobileFooter {
     display: block;
-    border: 0;
-    background: rgb(25 28 30 / 32%);
-    cursor: pointer;
+    padding-bottom: calc(70px + env(safe-area-inset-bottom));
   }
 }
 

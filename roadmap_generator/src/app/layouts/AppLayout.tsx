@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { useAuthStore } from "../../shared/lib/authStore";
 import { apiClient } from "../../shared/lib/axios";
@@ -25,14 +25,11 @@ export function AppLayout({
   mainClassName,
   onSearch,
 }: AppLayoutProps) {
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string>();
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const clearAccessToken = useAuthStore((state) => state.clearAccessToken);
   const navigate = useNavigate();
-  const closeSidebar = () => setMobileSidebarOpen(false);
-
   const handleLogout = async () => {
     setIsLoggingOut(true);
     setLogoutError(undefined);
@@ -49,42 +46,18 @@ export function AppLayout({
     }
   };
 
-  useEffect(() => {
-    if (!mobileSidebarOpen) return;
-
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileSidebarOpen(false);
-    };
-
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [mobileSidebarOpen]);
-
   return (
     <div className={styles.layout}>
       <AppTopBar
         actions={headerActions}
-        onMenuClick={() => setMobileSidebarOpen((open) => !open)}
         onSearch={onSearch}
-        sidebarOpen={mobileSidebarOpen}
+        onLogout={() => setLogoutConfirmOpen(true)}
+        isLoggingOut={isLoggingOut}
+        logoutError={logoutError}
       />
 
       <div className={styles.shell}>
-        <Sidebar
-          mobileOpen={mobileSidebarOpen}
-          isLoggingOut={isLoggingOut}
-          logoutError={logoutError}
-          onLogout={() => setLogoutConfirmOpen(true)}
-          onNavigate={closeSidebar}
-        />
-        {mobileSidebarOpen ? (
-          <button
-            className={styles.backdrop}
-            type="button"
-            aria-label="Fermer la navigation"
-            onClick={closeSidebar}
-          />
-        ) : null}
+        <Sidebar />
 
         <div className={styles.workspace}>
           <main className={`${styles.main} ${mainClassName ?? ""}`.trim()}>
@@ -92,6 +65,9 @@ export function AppLayout({
               {children}
             </div>
           </main>
+          <div className={styles.mobileFooter}>
+            <Footer />
+          </div>
         </div>
       </div>
 
@@ -102,7 +78,9 @@ export function AppLayout({
         onCancel={() => setLogoutConfirmOpen(false)}
       />
 
-      <Footer />
+      <div className={styles.desktopFooter}>
+        <Footer />
+      </div>
     </div>
   );
 }

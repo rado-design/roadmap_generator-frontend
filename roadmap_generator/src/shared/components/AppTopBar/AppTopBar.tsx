@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getCurrentUser } from "../../../features/users";
@@ -7,16 +7,18 @@ import styles from "./AppTopBar.module.scss";
 
 interface AppTopBarProps {
   actions?: ReactNode;
-  onMenuClick: () => void;
   onSearch?: (query: string) => void;
-  sidebarOpen: boolean;
+  onLogout: () => void;
+  isLoggingOut: boolean;
+  logoutError?: string;
 }
 
 export function AppTopBar({
   actions,
-  onMenuClick,
   onSearch,
-  sidebarOpen,
+  onLogout,
+  isLoggingOut,
+  logoutError,
 }: AppTopBarProps) {
   const [isDarkMode, setIsDarkMode] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -27,7 +29,28 @@ export function AppTopBar({
     }
   });
   const [query, setQuery] = useState("");
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
   const currentUserQuery = useQuery({ queryKey: ["users", "me"], queryFn: getCurrentUser });
+  const currentUser = currentUserQuery.data;
+  const displayName = [currentUser?.first_name, currentUser?.name].filter(Boolean).join(" ") || currentUser?.email || "Mon compte";
+  const initials = [currentUser?.first_name?.charAt(0), currentUser?.name?.charAt(0)].filter(Boolean).join("").toLocaleUpperCase("fr") || "R";
+
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (event.target instanceof Node && !profileMenuRef.current?.contains(event.target)) setProfileMenuOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setProfileMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [profileMenuOpen]);
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = isDarkMode ? "dark" : "light";
@@ -47,17 +70,6 @@ export function AppTopBar({
   return (
     <header className={styles.topBar}>
       <div className={styles.inner}>
-        <button
-          className={styles.menuButton}
-          type="button"
-          aria-label={sidebarOpen ? "Fermer la navigation" : "Ouvrir la navigation"}
-          aria-controls="app-sidebar"
-          aria-expanded={sidebarOpen}
-          onClick={onMenuClick}
-        >
-          <Icon name="menu" />
-        </button>
-
         <Link className={styles.brand} to="/dashboard" aria-label="RoadmapAI, tableau de bord">
           RoadmapAI
         </Link>
@@ -98,11 +110,40 @@ export function AppTopBar({
           >
             <Icon name={isDarkMode ? "light_mode" : "dark_mode"} />
           </button>
-          {currentUserQuery.data?.avatar_url ? (
-            <img className={styles.avatarImage} src={currentUserQuery.data.avatar_url} alt="Photo de profil" />
-          ) : (
-            <span className={styles.avatar} role="img" aria-label="Profil"><Icon name="person" /></span>
-          )}
+          <div className={styles.profileMenuRoot} ref={profileMenuRef}>
+            <button
+              className={styles.profileTrigger}
+              type="button"
+              aria-label={`Menu du profil de ${displayName}`}
+              aria-expanded={profileMenuOpen}
+              aria-controls="profile-shortcuts"
+              onClick={() => setProfileMenuOpen((open) => !open)}
+            >
+              {currentUser?.avatar_url ? (
+                <img className={styles.avatarImage} src={currentUser.avatar_url} alt="" />
+              ) : (
+                <span className={styles.avatar} aria-hidden="true">{initials}</span>
+              )}
+            </button>
+            {profileMenuOpen ? (
+              <div className={styles.profileMenu} id="profile-shortcuts">
+                <div className={styles.profileMenuIdentity}>
+                  {currentUser?.avatar_url ? <img className={styles.menuAvatar} src={currentUser.avatar_url} alt="" /> : <span className={styles.menuAvatarFallback}>{initials}</span>}
+                  <div><strong>{displayName}</strong><span>{currentUser?.email}</span></div>
+                </div>
+                <div className={styles.profileMenuLinks}>
+                  <Link to="/settings" state={{ settingsSection: "general" }} onClick={() => setProfileMenuOpen(false)}><Icon name="manage_accounts" />Mon compte</Link>
+                  <Link to="/settings" state={{ settingsSection: "security" }} onClick={() => setProfileMenuOpen(false)}><Icon name="lock" />Mot de passe</Link>
+                  <Link to="/settings" state={{ settingsSection: "quota" }} onClick={() => setProfileMenuOpen(false)}><Icon name="credit_card" />Quotas d’utilisation</Link>
+                  <Link to="/settings" state={{ settingsSection: "learner" }} onClick={() => setProfileMenuOpen(false)}><Icon name="school" />Profil d’apprenant</Link>
+                </div>
+                {logoutError ? <p className={styles.profileMenuError} role="alert">{logoutError}</p> : null}
+                <button className={styles.profileLogout} type="button" disabled={isLoggingOut} onClick={() => { setProfileMenuOpen(false); onLogout(); }}>
+                  <Icon name="logout" />{isLoggingOut ? "Déconnexion…" : "Se déconnecter"}
+                </button>
+              </div>
+            ) : null}
+          </div>
         </div>
       </div>
     </header>

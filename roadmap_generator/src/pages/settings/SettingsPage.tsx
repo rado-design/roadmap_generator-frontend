@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { AppLayout } from "../../app/layouts";
 import {
   changePassword,
@@ -116,6 +116,7 @@ function UsageCard({ usage, isLoading, isError, onRetry }: {
 
 export function SettingsPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const client = useQueryClient();
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const emailInputRef = useRef<HTMLInputElement>(null);
@@ -145,7 +146,15 @@ export function SettingsPage() {
   const [emailFeedbackType, setEmailFeedbackType] = useState<"success" | "error">("success");
   const [resendAvailableAt, setResendAvailableAt] = useState<number | null>(null);
   const [resendWaitSeconds, setResendWaitSeconds] = useState(0);
-  const [activeSection, setActiveSection] = useState<SettingsSection>("general");
+  const [activeSection, setActiveSection] = useState<SettingsSection>(() => {
+    const requestedSection = (location.state as { settingsSection?: SettingsSection } | null)?.settingsSection;
+    return settingsSections.some((section) => section.id === requestedSection) ? requestedSection! : "general";
+  });
+
+  useEffect(() => {
+    const requestedSection = (location.state as { settingsSection?: SettingsSection } | null)?.settingsSection;
+    if (settingsSections.some((section) => section.id === requestedSection)) setActiveSection(requestedSection!);
+  }, [location.key, location.state]);
 
   useEffect(() => {
     if (userQuery.data) {

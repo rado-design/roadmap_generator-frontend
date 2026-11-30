@@ -2,6 +2,17 @@ import { apiClient } from "../../../shared/lib/axios";
 import type { RoadmapStatus } from "./listRoadmaps";
 
 export type StepProgressStatus = "todo" | "in_progress" | "done";
+export type StepObjectiveStatus = "todo" | "done";
+
+export interface StepObjective {
+  id: number;
+  position: number;
+  text: string;
+  status: StepObjectiveStatus;
+  completed_at: string | null;
+  note: string | null;
+  example: string | null;
+}
 
 export interface RoadmapResource {
   title: string;
@@ -16,6 +27,9 @@ export interface RoadmapStep {
   description: string;
   estimated_duration_days: number | null;
   learning_objectives: string[];
+  objectives: StepObjective[];
+  total_objectives: number;
+  completed_objectives: number;
   resources: RoadmapResource[];
   progress: {
     status: StepProgressStatus;

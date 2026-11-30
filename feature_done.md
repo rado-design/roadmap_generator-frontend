@@ -728,3 +728,46 @@ Une fonctionnalité ne passe ici à « terminée » qu'après vérification de s
 
 - Application d’un jaune légèrement plus soutenu au statut « À faire » dans le détail des étapes et les cartes de ressources, avec une variante contrastée en mode sombre.
 
+
+### 2026-11-30 — Intégration backend des objectifs d’étape
+
+- Remplacement du stockage local par les objectifs, exemples, statuts et notes renvoyés par GET /roadmaps/{id}.
+- Branchement des cases à cocher et de la barre sur le PUT .../objectives/{objective_id}, avec mise à jour optimiste, retour arrière en cas d’erreur et synchronisation des compteurs/progression d’étape.
+- Ajout de l’affichage des exemples et de l’ajout, la modification et l’effacement des notes (2000 caractères maximum).
+- Mise à jour du document de contrat backend dans le dossier backend.
+
+
+
+### 2026-11-30 — Navigation mobile fixe
+
+- Remplacement du menu hamburger mobile par une barre de navigation fixe en bas avec Accueil, Roadmaps, Ressources et Paramètres.
+- Réutilisation des mêmes icônes et routes que dans la sidebar desktop, avec l’état actif visible.
+- Ajout des marges de défilement et de la prise en charge de la zone de sécurité mobile pour que la barre ne recouvre pas le contenu.
+
+
+### 2026-11-30 — Correction du défilement mobile
+
+- Le footer mobile est rendu dans le conteneur défilant avec le contenu des pages ; seule la navigation du bas reste fixe.
+- Réduction de l’espacement du footer mobile et limitation de la barre de navigation à la largeur de l’écran.
+- Le défilement mobile reste borné à la zone de travail, sans prolonger la page sous le footer.
+
+
+### 2026-11-30 — Barre mobile ancrée à l’écran
+
+- Rendu de la navigation mobile hors de la racine zoomée afin que sa position fixe soit calculée depuis la fenêtre et qu’elle reste visible.
+
+### 2026-11-30 — Débordement mobile du dashboard
+
+- Remplacement du tableau large des roadmaps récentes par des lignes compactes en cartes sur petit écran pour supprimer le défilement horizontal de la page.
+- Renforcement de la priorité d’affichage de la navigation mobile fixe au-dessus du contenu.
+
+### 2026-11-30 — Navigation des paramètres sur mobile
+
+- Remplacement de la grille mobile à deux colonnes par une rangée de boutons arrondis, défilable horizontalement indépendamment de la page.
+- Mise en évidence de la section active et adaptation des couleurs en mode sombre.
+
+### 2026-11-30 — Menu de profil dans l’en-tête
+
+- Activation d’un menu depuis l’avatar avec l’identité de l’utilisateur, des raccourcis vers les sections de paramètres disponibles et la déconnexion.
+- La déconnexion garde sa confirmation stylée et n’apparaît plus dans la navigation latérale.
+- Les raccourcis ouvrent directement la section visée, y compris lorsque l’utilisateur est déjà dans les paramètres.

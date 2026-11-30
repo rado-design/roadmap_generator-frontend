@@ -143,9 +143,35 @@
   .identityAvatarFallback { width: 44px; height: 44px; }
   .identityTitle { gap: 6px; font-size: 16px; line-height: 23px; }
   .settingsLayout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .settingsNav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; padding: 0 0 12px; border-bottom: 1px solid #e8e7eb; }
-  .settingsNav button { width: auto; min-width: 0; padding: 9px 0; border: 0; border-radius: 0; background: transparent; color: #747987; font-size: 14px; text-align: left; white-space: normal; }
-  .settingsNav .activeSettingsNavItem { border: 0; background: transparent; color: #111827; font-weight: 600; }
+  .settingsNav {
+    display: flex;
+    min-width: 0;
+    gap: 6px;
+    margin: 0 -16px;
+    padding: 2px 16px 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border-bottom: 1px solid #e8e7eb;
+    scrollbar-width: none;
+  }
+  .settingsNav::-webkit-scrollbar { display: none; }
+  .settingsNav button {
+    width: auto;
+    min-width: max-content;
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 1px solid #e8e7eb;
+    border-radius: 999px;
+    background: #fff;
+    color: #747987;
+    font-size: 13px;
+    line-height: 18px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .settingsNav button:hover { background: #f7f7f9; color: #111827; }
+  .settingsNav .activeSettingsNavItem { border-color: #11101f; background: #11101f; color: #fff; font-weight: 600; }
+  .settingsNav .activeSettingsNavItem:hover { background: #11101f; color: #fff; }
   .settingsPanel > .card { padding: 0; }
   .settingsPanel > .generalCard { padding: 0; }
   .accountActions { align-items: flex-start; flex-direction: column; }
@@ -183,4 +209,8 @@
 :global(:root[data-theme="dark"]) .settingsPanel .formActions :global(button:first-child) { border-color: var(--color-outline-variant); background: var(--color-surface-container-lowest); color: var(--color-on-surface); }
 :global(:root[data-theme="dark"]) .settingsNav button:hover { color: var(--color-on-surface); }
 :global(:root[data-theme="dark"]) .settingsNav { border-color: var(--color-outline-variant); }
+:global(:root[data-theme="dark"]) .settingsNav button { border-color: var(--color-outline-variant); background: var(--color-surface-container-lowest); color: var(--color-on-surface-variant); }
+:global(:root[data-theme="dark"]) .settingsNav button:hover { background: var(--color-surface-container); }
+:global(:root[data-theme="dark"]) .settingsNav .activeSettingsNavItem,
+:global(:root[data-theme="dark"]) .settingsNav .activeSettingsNavItem:hover { border-color: var(--color-primary-container); background: var(--color-primary-container); color: var(--color-on-primary-container); }
 

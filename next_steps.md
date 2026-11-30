@@ -541,3 +541,36 @@ Ajouter chaque nouvelle action de reprise tout en bas, avec sa date. La dernièr
 
 - Vérifier le contraste du statut sur les cartes de ressources et dans le sélecteur de statut, en clair et en sombre.
 
+
+### 2026-11-30 — Après l’intégration des objectifs d’étape
+
+- Vérifier en environnement connecté le statut, la note, l’exemple et la barre après rechargement, puis confirmer que la progression d’étape suit les objectifs.
+- Vérifier le rendu des notes et exemples sur mobile et en mode sombre.
+
+
+
+### 2026-11-30 — Après la navigation mobile fixe
+
+- Vérifier le rendu de la barre sur mobile étroit et tablette, les routes actives, ainsi que l’accès au footer sans chevauchement.
+
+
+### 2026-11-30 — Après correction du défilement mobile
+
+- Vérifier sur un téléphone que la barre tient sur la largeur de l’écran, que le footer défile avec la page et que le contenu s’arrête juste au-dessus de la barre fixe.
+
+
+### 2026-11-30 — Après correction de l’ancrage mobile
+
+- Confirmer dans le navigateur mobile que la barre reste visible pendant le défilement et conserve la largeur de l’écran.
+
+### 2026-11-30 — Après le correctif mobile du dashboard
+
+- Vérifier sur un viewport mobile étroit que le tableau se replie en cartes, que la page ne défile plus horizontalement et que la barre de navigation reste visible.
+
+### 2026-11-30 — Après l’arrangement du menu des paramètres
+
+- Vérifier le défilement horizontal des sections et l’état actif sur un petit écran, en clair et en sombre.
+
+### 2026-11-30 — Après l’ajout du menu de profil
+
+- Vérifier le menu sur écran étroit et large, sa fermeture par clic extérieur ou Échap, les raccourcis vers chaque section et la confirmation de déconnexion.
