@@ -134,7 +134,7 @@ body.app-shell-active {
   zoom: 0.9;
 }
 
-#root > * { min-height: 111.111111dvh; }
+#root > *:not(.tsqd-parent-container) { min-height: 111.111111dvh; }
 
 h1,
 h2,

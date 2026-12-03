@@ -574,6 +574,15 @@ Ajouter chaque nouvelle action de reprise tout en bas, avec sa date. La dernièr
 ### 2026-11-30 — Après l’ajout du menu de profil
 
 - Vérifier le menu sur écran étroit et large, sa fermeture par clic extérieur ou Échap, les raccourcis vers chaque section et la confirmation de déconnexion.
+
+### 2026-12-03 — Après la nouvelle page d’accueil
+
+- Vérifier visuellement la fidélité à la maquette HTML en grand écran et sur mobile, y compris les animations et le rendu des textes sans dégradé.
+- Le contrôle navigateur n’a pas pu être effectué pendant cette session.
 ### 2026-11-30 — Après la correction du double défilement
 
 - Vérifier dans le navigateur desktop et mobile qu’il ne reste qu’une barre de défilement utile et que le footer arrive à la fin du contenu.
+### 2026-12-03 — Après les animations GSAP de l’accueil
+
+- Vérifier les déclenchements au défilement sur desktop et mobile, notamment le chargement direct sur une ancre et la préférence de réduction des animations.
+

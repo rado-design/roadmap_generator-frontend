@@ -771,8 +771,20 @@ Une fonctionnalité ne passe ici à « terminée » qu'après vérification de s
 - Activation d’un menu depuis l’avatar avec l’identité de l’utilisateur, des raccourcis vers les sections de paramètres disponibles et la déconnexion.
 - La déconnexion garde sa confirmation stylée et n’apparaît plus dans la navigation latérale.
 - Les raccourcis ouvrent directement la section visée, y compris lorsque l’utilisateur est déjà dans les paramètres.
+
+### 2026-12-03 — Page d’accueil conforme à la maquette HTML
+
+- Reprise directe du contenu, des sections, de la composition responsive et des animations de `RoadmapAI — parcours principal – Page d’accueil.html`.
+- Suppression des dégradés appliqués aux textes : le texte principal utilise une couleur unie et le lettrage décoratif conserve son contour.
+- Vérifications : build de production réussi et ESLint sans erreur sur `HomePage.tsx`. Vérification visuelle navigateur non réalisée.
 ### 2026-11-30 — Correction du double défilement
 
 - Le shell connecté bloque le défilement du document et garde le défilement dans la zone de contenu.
 - La hauteur du shell compense le zoom global à 90 %, ce qui évite une zone vide sous le contenu et le footer.
 - Vérification : `npm run build` réussi.
+### 2026-12-03 — Révélations de sections au défilement
+
+- Ajout de GSAP et ScrollTrigger pour révéler chaque section de l’accueil au défilement par un fondu et une légère montée.
+- GSAP est chargé en chunks séparés. `prefers-reduced-motion` laisse le contenu visible sans animation.
+- Vérifications : build de production et ESLint ciblé réussis.
+
