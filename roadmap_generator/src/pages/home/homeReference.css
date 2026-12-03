@@ -272,26 +272,22 @@
 .homeReference .logo {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 800;
-  font-size: 19px;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 20px;
   letter-spacing: -0.02em;
+  color: var(--pri);
   text-decoration: none;
 }
 
-.homeReference .lg {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #0ea5e9, #006591);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.homeReference .lgIcon {
+  font-size: 24px;
+  color: var(--pri);
+  line-height: 1;
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.homeReference .logo:hover .lg {
+.homeReference .logo:hover .lgIcon {
   transform: scale(1.06) rotate(-4deg);
 }
 
@@ -469,7 +465,7 @@
 .homeReference .hero {
   position: relative;
   overflow: hidden;
-  padding: 170px 0 0;
+  padding: 124px 0 0;
   background: linear-gradient(180deg, #d9eefb 0%, #ebf6fd 50%, #f4f7fa 100%);
   text-align: center;
 }
@@ -573,7 +569,7 @@
 .homeReference .arcs {
   position: absolute;
   left: 0;
-  top: 90px;
+  top: 56px;
   width: 100%;
   height: 420px;
   pointer-events: none;
@@ -590,7 +586,7 @@
 .homeReference .stage {
   position: relative;
   max-width: 1080px;
-  margin: 72px auto 0;
+  margin: 52px auto 0;
   padding: 0 24px;
   perspective: 1800px;
 }
@@ -1719,7 +1715,7 @@
 @media (prefers-reduced-motion: reduce) {
   .homeReference .btn,
   .homeReference .btn svg,
-  .homeReference .lg,
+  .homeReference .lgIcon,
   .homeReference .si,
   .homeReference .fq summary i,
   .homeReference .inc .ic,
@@ -1770,7 +1766,7 @@
   }
 
   .homeReference .hero {
-    padding-top: 158px;
+    padding-top: 124px;
   }
 
   .homeReference .wrap {
@@ -1790,13 +1786,12 @@
   }
 
   .homeReference .logo {
-    font-size: 15px;
+    font-size: 16px;
     gap: 6px;
   }
 
-  .homeReference .lg {
-    width: 28px;
-    height: 28px;
+  .homeReference .lgIcon {
+    font-size: 20px;
   }
 
   .homeReference .na {

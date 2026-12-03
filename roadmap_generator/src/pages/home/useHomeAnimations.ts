@@ -16,9 +16,9 @@ interface UseShowcaseStepAnimationOptions {
 const SHOWCASE_STEP_DURATION = 8.5;
 
 const PROMPT_SCENARIOS = [
-  { text: "Apprendre l’anglais en 3 mois", chipIndex: 1 },
-  { text: "Apprendre Python en 3 mois", chipIndex: 0 },
-  { text: "Débuter en photographie", chipIndex: 3 },
+  { text: "Lancer un projet web en 3 mois", chipIndex: 0 },
+  { text: "Parler anglais couramment", chipIndex: 1 },
+  { text: "Structurer mon activité freelance", chipIndex: 2 },
 ] as const;
 
 export function useHomeScrollAnimations({

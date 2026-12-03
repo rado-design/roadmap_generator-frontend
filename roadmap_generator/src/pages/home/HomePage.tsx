@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { Link } from "react-router";
+import { Icon } from "../../shared/components/Icon";
 import "./homeReference.css";
 import { useHomeScrollAnimations, useShowcaseStepAnimation } from "./useHomeAnimations";
 
@@ -95,30 +96,14 @@ const FAQ_ITEMS = [
       "Non. Vous décrivez votre objectif, votre niveau et le temps dont vous disposez : RoadmapAI s’occupe du reste.",
   },
   {
-    question: "Quels sujets puis-je apprendre ?",
+    question: "Quels types d’objectifs puis-je viser ?",
     answer:
-      "N’importe lesquels : langues, programmation, création, business, sciences… Vous décrivez l’objectif, la roadmap s’adapte.",
+      "N’importe lesquels : projets personnels, création, business, sport, langues, programmation… Vous décrivez l’objectif, la roadmap s’adapte.",
   },
 ] as const;
 
 function BrandMark() {
-  return (
-    <span className="lg">
-      <svg
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M6 19a2 2 0 100-4 2 2 0 000 4zM18 9a2 2 0 100-4 2 2 0 000 4zM6 15V9a4 4 0 014-4h4M18 9v6a4 4 0 01-4 4h-4" />
-      </svg>
-    </span>
-  );
+  return <Icon name="auto_awesome_motion" filled className="lgIcon" />;
 }
 
 function ArrowRightIcon({ size = 18 }: { size?: number }) {
@@ -451,7 +436,7 @@ export function HomePage() {
               <path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z" />
             </svg>
           </span>
-          <span className="fb" style={{ left: "88%", top: 70, color: "#7c5cfc" }}>
+          <span className="fb" style={{ left: "88%", top: 105, color: "#7c5cfc" }}>
             <svg
               width="26"
               height="26"
@@ -489,7 +474,7 @@ export function HomePage() {
             <span className="badge">
               <span className="badgeSheen" aria-hidden="true" />
               <SparkleIcon size={15} />
-              Plateforme d’apprentissage assistée par IA
+              Atteignez vos objectifs avec l’IA
             </span>
 
             <h1 className="h0">
@@ -707,7 +692,7 @@ export function HomePage() {
         </section>
 
         <div className="mq">
-          <p className="mqh">Pour apprendre à peu près tout</p>
+          <p className="mqh">Pour vos objectifs dans tous les domaines</p>
           <div className="mt">
             <span>
               {MARQUEE_DOMAINS.map((domain) => (
@@ -732,10 +717,10 @@ export function HomePage() {
           <div className="wrap">
             <div className="ct">
               <span className="eb">Le problème</span>
-              <h2 className="h2">Apprendre seul, c’est souvent avancer dans le brouillard.</h2>
+              <h2 className="h2">Poursuivre un objectif seul, c’est souvent avancer dans le brouillard.</h2>
               <p className="lead">
-                On sait ce qu’on veut apprendre, rarement par où commencer. L’énergie part avant
-                même la première leçon.
+                On sait ce qu’on veut accomplir, rarement par où commencer. L’énergie part avant
+                même la première étape.
               </p>
             </div>
 
@@ -800,7 +785,7 @@ export function HomePage() {
           <div className="wrap">
             <div className="ct">
               <span className="eb">Fonctionnalités</span>
-              <h2 className="h2">Tout ce qu’il faut pour apprendre et tenir le cap.</h2>
+              <h2 className="h2">Tout ce qu’il faut pour avancer et tenir le cap.</h2>
               <p className="lead">
                 De l’idée au dernier jalon : générez, suivez, enrichissez et adaptez votre
                 parcours, sans jamais repartir de zéro.
@@ -864,7 +849,7 @@ export function HomePage() {
                   <span className="lbl">Quel est votre objectif ?</span>
                   <div className="fld is-focused">
                     <span className="tyWrap">
-                      <span className="tyText">Apprendre l’anglais en 3 mois</span>
+                      <span className="tyText">Lancer un projet web en 3 mois</span>
                       <span className="tyCaret" aria-hidden="true" />
                     </span>
                   </div>
@@ -872,8 +857,8 @@ export function HomePage() {
                     Domaine
                   </span>
                   <div>
-                    <span className="ch">Technologie</span>
-                    <span className="ch is-selected">Langues</span>
+                    <span className="ch is-selected">Technologie</span>
+                    <span className="ch">Langues</span>
                     <span className="ch">Business</span>
                     <span className="ch">Création</span>
                   </div>
@@ -909,19 +894,19 @@ export function HomePage() {
                     <span className="cbx">
                       <CheckIcon size={14} />
                     </span>
-                    <span className="tt">Identifier les notions clés</span>
+                    <span className="tt">Clarifier les priorités de départ</span>
                   </div>
                   <div className="tk">
                     <span className="cbx">
                       <CheckIcon size={14} />
                     </span>
-                    <span className="tt">Appliquer sur un premier exercice</span>
+                    <span className="tt">Réaliser une première action concrète</span>
                   </div>
                   <div className="tk">
                     <span className="cbx">
                       <CheckIcon size={14} />
                     </span>
-                    <span className="tt">Vérifier ce que vous avez retenu</span>
+                    <span className="tt">Valider le premier jalon</span>
                   </div>
                   <div className="bar">
                     <i className="barFill" />
@@ -1477,7 +1462,7 @@ export function HomePage() {
                   RoadmapAI
                 </a>
                 <p>
-                  Des roadmaps d’apprentissage sur mesure, générées par IA, pour apprendre sans se
+                  Des roadmaps sur mesure, générées par IA, pour atteindre vos objectifs sans vous
                   perdre.
                 </p>
                 <Link to="/register" className="btn sm">
@@ -1534,7 +1519,7 @@ export function HomePage() {
             </div>
             <div className="fb2">
               <span>© 2026 RoadmapAI. Tous droits réservés.</span>
-              <span>Fait pour apprendre sans se perdre.</span>
+              <span>Fait pour avancer sans se perdre.</span>
             </div>
           </div>
         </footer>

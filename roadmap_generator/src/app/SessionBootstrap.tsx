@@ -37,7 +37,7 @@ export function SessionBootstrap({ children }: SessionBootstrapProps) {
     return (
       <main className={styles.loading} role="status" aria-live="polite">
         <div className={styles.brand}>
-          <Icon name="route" />
+          <Icon name="auto_awesome_motion" filled />
           <span>RoadmapAI</span>
         </div>
         <p>Restauration de votre session…</p>
