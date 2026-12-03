@@ -698,6 +698,7 @@ export function useHomeScrollAnimations({
                     ease: "power2.out",
                   },
                 );
+                pvAmbient.timeScale(0.65);
                 ambientTimelines.push(pvAmbient);
 
                 ScrollTrigger.create({
@@ -775,6 +776,7 @@ export function useHomeScrollAnimations({
                       );
                     });
                   }
+                  tl.timeScale(0.65);
                   pvAnim = tl;
                 },
                 hide: () => {
@@ -807,6 +809,7 @@ export function useHomeScrollAnimations({
                       0.42,
                     );
                   }
+                  tl.timeScale(0.65);
                   pvAnim = tl;
                 },
               });
