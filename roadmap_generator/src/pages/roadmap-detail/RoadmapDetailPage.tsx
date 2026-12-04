@@ -29,7 +29,11 @@ import {
 } from "../../features/roadmaps";
 import { Button } from "../../shared/components/Button";
 import { Icon } from "../../shared/components/Icon";
-import { ActivityLoader } from "../../shared/components/ActivityLoader/ActivityLoader";
+import {
+  RoadmapAdaptationLoader,
+  TimedAdaptationLoader,
+} from "../../shared/components/RoadmapLoader/RoadmapLoader";
+import { useSmoothProgress } from "../../shared/hooks/useSmoothProgress";
 import styles from "./RoadmapDetailPage.module.scss";
 import { useStepAdjustmentHistory, useRestoreStepAdjustmentHistory } from "../../features/roadmaps/hooks/useStepAdjustmentHistory";
 import type { StepAdjustmentHistoryItem } from "../../features/roadmaps/api/stepAdjustmentHistory";
@@ -434,7 +438,57 @@ function AdjustmentQuotaNotice({ quota }: { quota: AdjustmentQuotaNotice }) {
   );
 }
 
-interface AdaptPreviewStep extends GeneratedRoadmapStep { resources: RoadmapResource[] }
+interface AdaptPreviewStep extends GeneratedRoadmapStep { resources: RoadmapResource[] | null }
+
+function getAdaptationProgressState(
+  plan: RoadmapAdaptPlan | undefined,
+  steps: AdaptPreviewStep[],
+  targetSteps: RoadmapStep[],
+  attempt: number,
+  stepsSettled: boolean,
+) {
+  const resolvedResources = steps.filter((step) => step.resources !== null).length;
+  const allResourcesResolved = steps.length > 0 && resolvedResources === steps.length;
+  const inResourcesPhase = steps.length > 0 && (resolvedResources > 0 || stepsSettled);
+  const remainingSteps = targetSteps.slice(steps.length, steps.length + 4);
+  const bars = remainingSteps.length > 0
+    ? remainingSteps.map((step) => `Étape ${step.order} · ${step.title}`)
+    : steps.length === 0
+      ? ["Préparation des nouvelles étapes…"]
+      : !allResourcesResolved
+        ? ["Mise à jour des ressources…"]
+        : [];
+
+  let statusMessage = "Relecture de votre progression…";
+  if (plan && steps.length === 0) statusMessage = "Réajustement des étapes restantes…";
+  else if (steps.length > 0 && !inResourcesPhase) statusMessage = "Génération des nouvelles étapes…";
+  else if (inResourcesPhase && !allResourcesResolved) statusMessage = "Mise à jour des ressources…";
+  else if (allResourcesResolved) statusMessage = "Finalisation de l’adaptation…";
+
+  let minimum = 8;
+  let ceiling = 24;
+  if (plan && steps.length === 0) {
+    minimum = 24;
+    ceiling = 44;
+  } else if (steps.length > 0 && !allResourcesResolved) {
+    const expectedTotal = Math.max(targetSteps.length, steps.length, 1);
+    const stepRatio = Math.min(1, steps.length / expectedTotal);
+    const resRatio = resolvedResources / Math.max(steps.length, 1);
+    minimum = Math.min(88, Math.round(44 + stepRatio * 26 + resRatio * 18));
+    ceiling = 90;
+  } else if (allResourcesResolved) {
+    minimum = 92;
+    ceiling = 97;
+  }
+
+  const progressLabel = attempt > 1
+    ? `Rééquilibrage · tentative ${attempt}`
+    : steps.length > 0
+      ? `Rééquilibrage · ${steps.length} ${steps.length === 1 ? "étape reçue" : "étapes reçues"}`
+      : "Rééquilibrage";
+
+  return { statusMessage, bars, minimum, ceiling, progressLabel };
+}
 
 function RoadmapAdaptationDialog({ roadmap, onClose, onAdapted }: {
   roadmap: RoadmapDetail;
@@ -455,6 +509,24 @@ function RoadmapAdaptationDialog({ roadmap, onClose, onAdapted }: {
   const lockedSteps = plan
     ? roadmap.steps.filter((step) => plan.locked_step_ids.includes(step.id))
     : [];
+  const targetSteps = useMemo(
+    () => (plan
+      ? roadmap.steps.filter((step) => plan.replaced_step_ids.includes(step.id))
+      : roadmap.steps.filter((step) => step.progress.status === "todo")),
+    [plan, roadmap.steps],
+  );
+  const adaptSettledKey = `${attempt}:${steps.length}`;
+  const [settledForKey, setSettledForKey] = useState("");
+  useEffect(() => {
+    if (status !== "running" || steps.length === 0) return;
+    const timer = window.setTimeout(() => {
+      setSettledForKey(adaptSettledKey);
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [adaptSettledKey, status, steps.length]);
+  const stepsSettled = status === "running" && steps.length > 0 && settledForKey === adaptSettledKey;
+  const adaptState = getAdaptationProgressState(plan, steps, targetSteps, attempt, stepsSettled);
+  const smoothAdaptProgress = useSmoothProgress(status === "running", adaptState.minimum, adaptState.ceiling);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -480,7 +552,7 @@ function RoadmapAdaptationDialog({ roadmap, onClose, onAdapted }: {
             setPlan(event.data);
             break;
           case "step":
-            setSteps((current) => [...current, { ...event.data, resources: [] }]);
+            setSteps((current) => [...current, { ...event.data, resources: null }]);
             break;
           case "resources":
             setSteps((current) => current.map((step) => step.order === event.data.order
@@ -559,18 +631,26 @@ function RoadmapAdaptationDialog({ roadmap, onClose, onAdapted }: {
           </form>
         ) : (
           <div className={styles.adaptationProgress}>
-            <div className={styles.adaptationSummary} role={status === "failed" ? "alert" : "status"}>
-              {status === "running" ? (
-                <>
-                  <span className={styles.streamPulse} aria-hidden="true" />
-                  <div><strong>Adaptation en cours</strong><p>{steps.length} {steps.length === 1 ? "nouvelle étape reçue" : "nouvelles étapes reçues"}{attempt > 1 ? ` · tentative ${attempt}` : ""}</p></div>
-                </>
-              ) : status === "complete" ? (
-                <><Icon name="check_circle" /><div><strong>La roadmap a été adaptée</strong><p>Les étapes commencées et terminées sont conservées.</p></div></>
-              ) : (
-                <><Icon name="error" /><div><strong>L’adaptation n’a pas abouti</strong><p>{error ?? "La roadmap n’a pas été modifiée."}</p></div></>
-              )}
-            </div>
+            {status === "running" ? (
+              <div className={styles.adaptationLoaderPane}>
+                <RoadmapAdaptationLoader
+                  title="Adaptation de la suite"
+                  statusMessage={adaptState.statusMessage}
+                  progressLabel={adaptState.progressLabel}
+                  progress={smoothAdaptProgress}
+                  bars={adaptState.bars}
+                  hint="Vos étapes terminées ne changent pas. Vous pourrez annuler la dernière adaptation."
+                />
+              </div>
+            ) : (
+              <div className={styles.adaptationSummary} role={status === "failed" ? "alert" : "status"}>
+                {status === "complete" ? (
+                  <><Icon name="check_circle" /><div><strong>La roadmap a été adaptée</strong><p>Les étapes commencées et terminées sont conservées.</p></div></>
+                ) : (
+                  <><Icon name="error" /><div><strong>L’adaptation n’a pas abouti</strong><p>{error ?? "La roadmap n’a pas été modifiée."}</p></div></>
+                )}
+              </div>
+            )}
             {quotaNotice ? <AdjustmentQuotaNotice quota={quotaNotice} /> : null}
             {plan ? (
               <p className={styles.adaptationPlan}>
@@ -584,8 +664,12 @@ function RoadmapAdaptationDialog({ roadmap, onClose, onAdapted }: {
                     <strong>{step.order}. {step.title}</strong>
                     <p>{step.description}</p>
                     <div className={styles.adaptationStepResources}>
-                      <strong>Ressources ({step.resources.length})</strong>
-                      {step.resources.length ? (
+                      <strong>Ressources ({step.resources?.length ?? 0})</strong>
+                      {step.resources === null ? (
+                        <span className={styles.adaptationResourceWaiting}>
+                          {status === "running" ? "Recherche des ressources…" : "La recherche de ressources a été interrompue."}
+                        </span>
+                      ) : step.resources.length ? (
                         <ul>
                           {step.resources.map((resource, index) => {
                             const url = getSafeResourceUrl(resource.url);
@@ -598,8 +682,6 @@ function RoadmapAdaptationDialog({ roadmap, onClose, onAdapted }: {
                             );
                           })}
                         </ul>
-                      ) : status === "running" ? (
-                        <span className={styles.adaptationResourceWaiting}>Recherche des ressources…</span>
                       ) : (
                         <span className={styles.adaptationResourceWaiting}>Aucune ressource reçue pour cette étape.</span>
                       )}
@@ -607,10 +689,6 @@ function RoadmapAdaptationDialog({ roadmap, onClose, onAdapted }: {
                   </li>
                 ))}
               </ol>
-            ) : status === "running" ? (
-              <div className={styles.adaptationLoading}>
-                <ActivityLoader title="Préparation de la première étape adaptée…" description="La roadmap est en cours d’adaptation." />
-              </div>
             ) : null}
             {canClose ? (
               <footer className={styles.adjustmentActions}>
@@ -813,10 +891,13 @@ function StepAdjustmentDialog({ roadmapId, step, onClose }: {
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [instruction, setInstruction] = useState("");
+  const [submittedProposal, setSubmittedProposal] = useState<StepAdjustment | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
   const proposeMutation = useProposeStepAdjustment(roadmapId);
   const decideMutation = useDecideStepAdjustment(roadmapId);
-  const proposal: StepAdjustment | undefined = proposeMutation.data;
-  const isBusy = proposeMutation.isPending || decideMutation.isPending;
+  const proposal: StepAdjustment | undefined = submittedProposal ?? proposeMutation.data;
+  const isProposing = isGenerating || proposeMutation.isPending;
+  const isBusy = isProposing || decideMutation.isPending;
   const canClose = !isBusy && !proposal;
 
   useEffect(() => {
@@ -829,11 +910,20 @@ function StepAdjustmentDialog({ roadmapId, step, onClose }: {
     if (canClose) onClose();
   };
 
-  const submitInstruction = (event: FormEvent<HTMLFormElement>) => {
+  const submitInstruction = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isBusy) return;
     const cleanedInstruction = instruction.trim();
     if (cleanedInstruction.length < 3 || cleanedInstruction.length > 500) return;
-    void proposeMutation.mutateAsync({ stepId: step.id, instruction: cleanedInstruction }).catch(() => undefined);
+    setIsGenerating(true);
+    try {
+      const result = await proposeMutation.mutateAsync({ stepId: step.id, instruction: cleanedInstruction });
+      setSubmittedProposal(result);
+    } catch {
+      // L'erreur reste affichée via proposeMutation.isError / proposeMutation.error.
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const decide = (decision: "accept" | "reject") => {
@@ -866,7 +956,25 @@ function StepAdjustmentDialog({ roadmapId, step, onClose }: {
         </header>
 
         {!proposal ? (
-          proposeMutation.isPending ? <div className={styles.adjustmentLoadingPane}><ActivityLoader title="Régénération de l’étape…" description="La nouvelle proposition est en préparation." /></div> : <form className={styles.adjustmentForm} onSubmit={submitInstruction}>
+          isProposing ? (
+            <div className={styles.adjustmentLoadingPane}>
+              <TimedAdaptationLoader
+                title="Régénération de l’étape"
+                messages={[
+                  "Analyse de votre consigne…",
+                  "Reformulation des objectifs et du contenu…",
+                  "Recherche de ressources adaptées…",
+                ]}
+                bars={[
+                  "Titre et description",
+                  "Objectifs d’apprentissage",
+                  "Ressources associées",
+                ]}
+                progressLabel="Préparation de la proposition"
+                hint="L’étape actuelle reste en place tant que vous n’avez pas accepté la proposition."
+              />
+            </div>
+          ) : <form className={styles.adjustmentForm} onSubmit={(event) => { void submitInstruction(event); }}>
             <p>Expliquez ce que vous souhaitez changer. L’étape actuelle restera en place tant que vous n’aurez pas accepté la proposition.</p>
             <label htmlFor="step-adjustment-instruction">Votre consigne</label>
             <textarea
@@ -888,7 +996,7 @@ function StepAdjustmentDialog({ roadmapId, step, onClose }: {
             ) : null}
             <footer className={styles.adjustmentActions}>
               <Button type="button" variant="outline" disabled={isBusy} onClick={onClose}>Annuler</Button>
-              <Button type="submit" icon="auto_awesome" isLoading={proposeMutation.isPending} disabled={instruction.trim().length < 3}>
+              <Button type="submit" icon="auto_awesome" isLoading={isProposing} disabled={instruction.trim().length < 3}>
                 Générer une proposition
               </Button>
             </footer>
@@ -953,10 +1061,13 @@ function ResourceAdjustmentDialog({ roadmapId, step, onClose }: {
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [instruction, setInstruction] = useState("");
+  const [submittedProposal, setSubmittedProposal] = useState<ResourceAdjustment | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
   const proposeMutation = useProposeResourceAdjustment(roadmapId);
   const decideMutation = useDecideResourceAdjustment(roadmapId);
-  const proposal: ResourceAdjustment | undefined = proposeMutation.data;
-  const isBusy = proposeMutation.isPending || decideMutation.isPending;
+  const proposal: ResourceAdjustment | undefined = submittedProposal ?? proposeMutation.data;
+  const isProposing = isGenerating || proposeMutation.isPending;
+  const isBusy = isProposing || decideMutation.isPending;
   const canClose = !isBusy && !proposal;
 
   useEffect(() => {
@@ -969,15 +1080,24 @@ function ResourceAdjustmentDialog({ roadmapId, step, onClose }: {
     if (canClose) onClose();
   };
 
-  const submitInstruction = (event: FormEvent<HTMLFormElement>) => {
+  const submitInstruction = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isBusy) return;
     const cleanedInstruction = instruction.trim();
     if (cleanedInstruction.length > 0 && cleanedInstruction.length < 3) return;
     if (cleanedInstruction.length > 500) return;
-    void proposeMutation.mutateAsync({
-      stepId: step.id,
-      instruction: cleanedInstruction || undefined,
-    }).catch(() => undefined);
+    setIsGenerating(true);
+    try {
+      const result = await proposeMutation.mutateAsync({
+        stepId: step.id,
+        instruction: cleanedInstruction || undefined,
+      });
+      setSubmittedProposal(result);
+    } catch {
+      // L'erreur reste affichée via proposeMutation.isError / proposeMutation.error.
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const decide = (decision: "accept" | "reject") => {
@@ -1010,7 +1130,25 @@ function ResourceAdjustmentDialog({ roadmapId, step, onClose }: {
         </header>
 
         {!proposal ? (
-          proposeMutation.isPending ? <div className={styles.adjustmentLoadingPane}><ActivityLoader title="Régénération des ressources…" description="Les nouvelles ressources sont en cours de recherche." /></div> : <form className={styles.adjustmentForm} onSubmit={submitInstruction}>
+          isProposing ? (
+            <div className={styles.adjustmentLoadingPane}>
+              <TimedAdaptationLoader
+                title="Régénération des ressources"
+                messages={[
+                  "Analyse de l’étape et de votre profil…",
+                  "Recherche de nouvelles ressources…",
+                  "Vérification et sélection des liens…",
+                ]}
+                bars={[
+                  "Pertinence pédagogique",
+                  "Diversité des formats",
+                  "Vérification des liens",
+                ]}
+                progressLabel="Actualisation des ressources"
+                hint="Les ressources actuelles restent en place tant que vous n’avez pas accepté la proposition."
+              />
+            </div>
+          ) : <form className={styles.adjustmentForm} onSubmit={(event) => { void submitInstruction(event); }}>
             <p>Actualisez les ressources de cette étape, ou précisez le type de contenu recherché. Les ressources actuelles resteront en place tant que vous n’aurez pas accepté la proposition.</p>
             <label htmlFor="resource-adjustment-instruction">Consigne (facultative)</label>
             <textarea
@@ -1038,7 +1176,7 @@ function ResourceAdjustmentDialog({ roadmapId, step, onClose }: {
               <Button
                 type="submit"
                 icon="auto_awesome"
-                isLoading={proposeMutation.isPending}
+                isLoading={isProposing}
                 disabled={isBusy || (instruction.trim().length > 0 && instruction.trim().length < 3)}
               >
                 {instruction.trim() ? "Générer une proposition" : "Actualiser les ressources"}

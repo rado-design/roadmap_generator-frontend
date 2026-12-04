@@ -15,6 +15,9 @@
 .s .o1,.s .rg,.s .net,.s .halo { display:none; }
 .s .arc { stroke-width:7; }
 .s .ring { stroke-width:4; }
+.xs .fine,.xs .halo,.xs .spk { display:none; }
+.xs .arc { stroke-width:12; }
+.xs .ring { stroke-width:10; }
 .inv .arc { stroke:#fff; }
 .inv .ring { stroke:#fff; stroke-opacity:.35; }
 .inv .core { fill:#fff; }
@@ -40,3 +43,262 @@
 .activity strong { font:600 14px/20px Inter,system-ui,'Segoe UI',Roboto,sans-serif; }
 .activity>span:last-child { color:#3e4850; font:400 13px/19px Inter,system-ui,'Segoe UI',Roboto,sans-serif; }
 @media(max-width:560px) { .wm { margin-top:24px; } .mono { margin-top:24px; } }
+
+/* Progression génération (taille L) & adaptation (taille M) */
+.panel {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 20px;
+  padding: 24px;
+  background: var(--color-surface-container-low);
+}
+
+.panelPlain {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.panelHeaderCopy {
+  min-width: 0;
+  flex: 1;
+
+  h2 {
+    color: var(--color-on-surface);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 28px;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin-top: 4px;
+    color: var(--color-on-surface-variant);
+    font-size: 14px;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.progressTrack {
+  position: relative;
+  height: 8px;
+  margin: 16px 0 8px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: var(--color-surface-container-highest);
+}
+
+.progressFill {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: linear-gradient(90deg, #0ea5e9, #10b981);
+  transition: width 0.45s ease-out;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.65) 50%, transparent 70%);
+    animation: shimmer 1.6s linear infinite;
+  }
+}
+
+.progressFillDone {
+  background: #10b981;
+
+  &::after {
+    display: none;
+  }
+}
+
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+.progressMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  color: var(--color-on-surface-variant);
+  font: 600 11px/16px var(--font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.progressPercent {
+  color: var(--color-on-surface);
+}
+
+.phaseList {
+  display: grid;
+  gap: 0;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phaseItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.phaseIcon {
+  position: relative;
+  display: flex;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.phasePending {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--color-outline-variant);
+  border-radius: 50%;
+}
+
+.phaseDone {
+  display: flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #10b981;
+  color: #ffffff;
+  animation: phasePop 0.28s ease-out;
+}
+
+@keyframes phasePop {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.phaseLabel {
+  color: var(--color-on-surface-variant);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.phaseLabelActive {
+  color: var(--color-on-surface);
+  font-weight: 600;
+}
+
+.phaseLabelDone {
+  color: var(--color-on-surface-variant);
+  font-weight: 500;
+}
+
+.panelHint {
+  margin-top: 12px;
+  color: var(--color-on-surface-variant);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+/* Panneau adaptation (taille M) */
+.adaptStatusLine {
+  margin-top: 4px;
+  color: var(--color-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+  animation: statusFade 0.25s ease-out;
+}
+
+@keyframes statusFade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.adaptBars {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0 12px;
+}
+
+.adaptBar {
+  position: relative;
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  overflow: hidden;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--color-surface-container);
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 60%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #c9e6ff, #bdeed9);
+    animation: barWave 2.8s ease-in-out infinite alternate;
+    animation-delay: var(--d, 0s);
+  }
+
+  span {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    color: var(--color-on-surface);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+:global(:root[data-theme="dark"]) .adaptBar::after {
+  background: linear-gradient(90deg, rgb(14 165 233 / 28%), rgb(16 185 129 / 28%));
+}
+
+@keyframes barWave {
+  0% { width: 25%; }
+  100% { width: 92%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progressFill::after,
+  .adaptBar::after {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .panel {
+    padding: 20px;
+  }
+
+  .panelHeader {
+    gap: 14px;
+  }
+}

@@ -9,10 +9,18 @@ import {
   type LearnerLevel,
   type RoadmapCategory,
 } from "../../features/roadmaps";
-import { useRoadmapGenerationStore, type GenerationLimitNotice } from "../../features/roadmaps/hooks/useRoadmapGenerationStore";
+import {
+  useRoadmapGenerationStore,
+  type GenerationLimitNotice,
+  type RoadmapGenerationStep,
+} from "../../features/roadmaps/hooks/useRoadmapGenerationStore";
 import { Button } from "../../shared/components/Button";
 import { Icon } from "../../shared/components/Icon";
-import { ActivityLoader } from "../../shared/components/ActivityLoader/ActivityLoader";
+import {
+  RoadmapGenerationLoader,
+  type GenerationLoaderPhase,
+} from "../../shared/components/RoadmapLoader/RoadmapLoader";
+import { useSmoothProgress } from "../../shared/hooks/useSmoothProgress";
 import styles from "./GenerateRoadmapPage.module.scss";
 
 const levels: { value: LearnerLevel; label: string }[] = [
@@ -50,6 +58,76 @@ function formatWait(seconds: number) {
   const remainingSeconds = seconds % 60;
   if (minutes === 0) return `${seconds} seconde${seconds === 1 ? "" : "s"}`;
   return remainingSeconds === 0 ? `${minutes} minute${minutes === 1 ? "" : "s"}` : `${minutes} min ${remainingSeconds} s`;
+}
+
+function getGenerationProgressState(
+  status: string,
+  streamTitle: string | undefined,
+  streamSteps: RoadmapGenerationStep[],
+  stepsSettled: boolean,
+  attempt: number,
+): { phases: GenerationLoaderPhase[]; minimum: number; ceiling: number; statusLabel: string } {
+  const isComplete = status === "complete";
+  const hasMeta = Boolean(streamTitle) || streamSteps.length > 0;
+  const resolvedResources = streamSteps.filter((step) => step.resources !== null).length;
+  const allResourcesResolved = streamSteps.length > 0 && resolvedResources === streamSteps.length;
+  const inResourcesPhase = streamSteps.length > 0 && (resolvedResources > 0 || stepsSettled);
+  const stepsPhaseDone = isComplete || allResourcesResolved || inResourcesPhase;
+  const attemptSuffix = attempt > 1 ? ` · tentative ${attempt}` : "";
+
+  const phases: GenerationLoaderPhase[] = [
+    {
+      id: "analyze",
+      label: "Analyse de votre objectif",
+      state: isComplete || hasMeta ? "done" : "active",
+    },
+    {
+      id: "steps",
+      label: "Construction des étapes",
+      state: stepsPhaseDone ? "done" : hasMeta ? "active" : "pending",
+    },
+    {
+      id: "resources",
+      label: "Sélection des ressources",
+      state: isComplete || allResourcesResolved
+        ? "done"
+        : inResourcesPhase
+          ? "active"
+          : "pending",
+    },
+    {
+      id: "finalize",
+      label: "Finalisation du parcours",
+      state: isComplete ? "done" : allResourcesResolved ? "active" : "pending",
+    },
+  ];
+
+  if (isComplete) {
+    return { phases, minimum: 100, ceiling: 100, statusLabel: "Roadmap générée" };
+  }
+  if (!hasMeta) {
+    return { phases, minimum: 6, ceiling: 22, statusLabel: `Analyse de votre objectif${attemptSuffix}` };
+  }
+  if (streamSteps.length === 0) {
+    return { phases, minimum: 24, ceiling: 42, statusLabel: `Structuration des étapes${attemptSuffix}` };
+  }
+  if (allResourcesResolved) {
+    return { phases, minimum: 93, ceiling: 98, statusLabel: `Finalisation du parcours${attemptSuffix}` };
+  }
+  if (!inResourcesPhase) {
+    return {
+      phases,
+      minimum: Math.min(62, 42 + streamSteps.length * 4),
+      ceiling: 66,
+      statusLabel: `${streamSteps.length} ${streamSteps.length === 1 ? "étape générée" : "étapes générées"}${attemptSuffix}`,
+    };
+  }
+  return {
+    phases,
+    minimum: 66 + Math.round((resolvedResources / streamSteps.length) * 24),
+    ceiling: 92,
+    statusLabel: `Sélection des ressources · ${resolvedResources}/${streamSteps.length} étapes${attemptSuffix}`,
+  };
 }
 
 function GenerationLimitAlert({ notice }: { notice: GenerationLimitNotice }) {
@@ -132,7 +210,29 @@ export function GenerateRoadmapPage() {
   const streamSteps = generation.steps;
   const streamAttempt = generation.attempt;
   const limitNotice = generation.limitNotice;
-  const mountedRef = useRef(false);
+  const stepSettledKey = `${streamAttempt}:${streamSteps.length}`;
+  const [settledForKey, setSettledForKey] = useState("");
+  useEffect(() => {
+    if (!isPending || streamSteps.length === 0) return;
+    const timer = window.setTimeout(() => {
+      setSettledForKey(stepSettledKey);
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [isPending, stepSettledKey, streamSteps.length]);
+  const stepsSettled = isPending && streamSteps.length > 0 && settledForKey === stepSettledKey;
+  const {
+    phases: generationPhases,
+    minimum: progressMin,
+    ceiling: progressCeiling,
+    statusLabel: generationStatusLabel,
+  } = getGenerationProgressState(
+    generation.status,
+    streamTitle,
+    streamSteps,
+    stepsSettled,
+    streamAttempt,
+  );
+  const smoothGenerationProgress = useSmoothProgress(isPending && !streamError, progressMin, progressCeiling);
   const [goal, setGoal] = useState(() => generation.request?.goal ?? "");
   const [category, setCategory] = useState<RoadmapCategory>(() => generation.request?.category ?? "programming");
   const categoryCatalog = useCategoryCatalog();
@@ -157,11 +257,6 @@ export function GenerateRoadmapPage() {
   useEffect(() => {
     if (activeFormStep > 0) wizardHeadingRef.current?.focus();
   }, [activeFormStep]);
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => { mountedRef.current = false; };
-  }, []);
 
   useEffect(() => {
     if (!isPending && !isCancelling) setCancelConfirmOpen(false);
@@ -191,12 +286,7 @@ export function GenerateRoadmapPage() {
       background: background.trim() || null,
     };
 
-    const roadmap = await generation.start(payload);
-    if (roadmap && mountedRef.current) {
-      navigate(`/roadmaps/${roadmap.id}`, {
-        state: { from: returnFrom },
-      });
-    }
+    await generation.start(payload);
   };
 
   const advanceForm = () => {
@@ -249,7 +339,7 @@ export function GenerateRoadmapPage() {
   };
 
   return (
-    <AppLayout>
+    <AppLayout mainClassName={styles.layoutMain} contentClassName={styles.layoutContent}>
       <div className={styles.surface}>
         <div className={styles.page}>
           <Link className={styles.backLink} to={navigationFrom?.pathname ? returnFrom : "/roadmaps"}>
@@ -264,48 +354,53 @@ export function GenerateRoadmapPage() {
 
         {generationStarted ? (
           <section className={styles.generationProgress} aria-labelledby="generation-progress-title" aria-live="polite">
-            <div className={styles.generationHeading}>
-              <span className={styles.generationIndicator} aria-hidden="true" />
-              <div>
-                <h2 id="generation-progress-title">
-                  {streamError
-                    ? limitNotice?.kind === "quota_exceeded"
-                      ? "Votre quota de génération est épuisé"
-                      : limitNotice?.kind === "generation_rate_limited"
-                        ? "La limite horaire de génération est atteinte"
-                        : "La génération a rencontré un problème"
-                    : generation.status === "complete"
-                      ? "Roadmap générée"
-                      : streamTitle ?? "Votre roadmap se construit"}
-                </h2>
-                <p>
-                  {streamError
-                    ? limitNotice?.kind === "quota_exceeded"
-                      ? limitNotice.resets_at
-                        ? "Vous pourrez générer une nouvelle roadmap après le renouvellement de votre quota."
-                        : "Ce quota ne prévoit pas de renouvellement automatique."
-                      : limitNotice?.kind === "generation_rate_limited"
-                        ? "Un délai temporaire s'applique avant votre prochaine tentative."
-                        : "La génération n'a pas abouti. Vos paramètres sont conservés."
-                    : generation.status === "complete"
-                      ? "Votre roadmap est prête. Vous pouvez la consulter maintenant."
-                      : `Les étapes apparaissent au fil de la génération${streamAttempt > 1 ? ` · nouvelle tentative ${streamAttempt}` : ""}.`}
-                </p>
-              </div>
-            </div>
-
-            {streamError ? (
-              limitNotice ? <GenerationLimitAlert notice={limitNotice} /> : <div className={styles.error} role="alert"><Icon name="error" /><span>{streamError}</span></div>
-            ) : generation.status === "complete" ? (
-              <div className={styles.streamStatus} role="status">
-                <Icon name="check_circle" />
-                <span>La génération est terminée.</span>
-              </div>
-            ) : (
-              <ActivityLoader
-                title={streamSteps.length === 0 ? "Préparation de votre roadmap…" : "Votre roadmap se construit…"}
-                description={streamSteps.length === 0 ? "La première étape va bientôt apparaître." : `${streamSteps.length} ${streamSteps.length === 1 ? "étape reçue" : "étapes reçues"} · les suivantes arrivent progressivement.`}
+            {!streamError ? (
+              <RoadmapGenerationLoader
+                plain
+                headingId="generation-progress-title"
+                title={streamTitle ?? "Votre roadmap prend forme"}
+                subtitle={
+                  generation.status === "complete"
+                    ? "Votre roadmap est prête. Vous pouvez la consulter maintenant."
+                    : generation.request?.goal ?? "Les étapes apparaissent au fil de la génération."
+                }
+                statusLabel={generationStatusLabel}
+                progress={smoothGenerationProgress}
+                phases={generationPhases}
+                estimateLabel={generation.status === "complete" ? "Terminé" : "≈ 20 s"}
+                completed={generation.status === "complete"}
+                hint={
+                  generation.status === "complete"
+                    ? "Toutes les étapes et ressources sont prêtes ci-dessous."
+                    : "Les étapes apparaissent au fur et à mesure, vous pouvez rester sur cette page."
+                }
               />
+            ) : (
+              <>
+                <div className={styles.generationHeading}>
+                  <span className={styles.generationIndicator} aria-hidden="true" />
+                  <div>
+                    <h2 id="generation-progress-title">
+                      {limitNotice?.kind === "quota_exceeded"
+                        ? "Votre quota de génération est épuisé"
+                        : limitNotice?.kind === "generation_rate_limited"
+                          ? "La limite horaire de génération est atteinte"
+                          : "La génération a rencontré un problème"}
+                    </h2>
+                    <p>
+                      {limitNotice?.kind === "quota_exceeded"
+                        ? limitNotice.resets_at
+                          ? "Vous pourrez générer une nouvelle roadmap après le renouvellement de votre quota."
+                          : "Ce quota ne prévoit pas de renouvellement automatique."
+                        : limitNotice?.kind === "generation_rate_limited"
+                          ? "Un délai temporaire s'applique avant votre prochaine tentative."
+                          : "La génération n'a pas abouti. Vos paramètres sont conservés."}
+                    </p>
+                  </div>
+                </div>
+
+                {limitNotice ? <GenerationLimitAlert notice={limitNotice} /> : <div className={styles.error} role="alert"><Icon name="error" /><span>{streamError}</span></div>}
+              </>
             )}
 
             {streamSteps.length > 0 ? (
@@ -354,6 +449,9 @@ export function GenerateRoadmapPage() {
               <div className={styles.progressActions}>
                 <Button onClick={() => navigate(`/roadmaps/${generation.result?.id}`, { state: { from: returnFrom } })} icon="arrow_forward">
                   Consulter la roadmap
+                </Button>
+                <Button variant="outline" icon="add" onClick={() => generation.startNew()}>
+                  Créer une autre roadmap
                 </Button>
               </div>
             ) : null}

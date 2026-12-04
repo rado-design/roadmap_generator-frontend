@@ -414,7 +414,7 @@
 .adjustmentDialogHeader p { color: var(--color-on-surface-variant); font-size: 12px; line-height: 18px; }
 .adjustmentDialogHeader h2 { margin-top: 3px; font-size: 16px; font-weight: 600; line-height: 24px; overflow-wrap: anywhere; }
 .adjustmentForm { display: grid; gap: 12px; overflow: auto; padding: 24px; }
-.adjustmentLoadingPane { display: grid; min-height: 250px; place-items: center; padding: 28px 24px; }
+.adjustmentLoadingPane { display: block; padding: 24px; }
 .adjustmentForm .adjustmentError { margin: 0; }
 .adjustmentForm > p:first-child { color: var(--color-on-surface-variant); font-size: 14px; line-height: 20px; }
 .adjustmentForm label { font-size: 14px; font-weight: 500; line-height: 20px; }
@@ -442,14 +442,15 @@
 .adjustmentVersion a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
 .adjustmentVersion .adjustmentEmpty { margin-top: 4px; font-size: 12px; }
 .adjustmentResourceType { display: block; margin-top: 3px; color: var(--color-on-surface-variant); font-size: 12px; line-height: 16px; }
-.adaptationProgress { display: grid; min-height: 0; grid-template-rows: auto auto minmax(0, 1fr) auto; overflow: auto; }
+.adaptationProgress { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.adaptationLoaderPane { margin: 24px 24px 0; }
 .adaptationSummary { display: flex; align-items: flex-start; gap: 12px; margin: 24px 24px 0; padding: 16px; border: 1px solid var(--color-outline-variant); border-radius: var(--radius-lg); background: var(--color-surface-container-low); }
 .adaptationSummary > :global(.material-symbols-outlined) { flex: none; color: var(--color-primary); }
 .adaptationSummary > span { flex: none; width: 8px; height: 8px; margin: 6px 4px 0; border-radius: var(--radius-full); background: var(--color-primary); animation: pulse 1.4s ease-in-out infinite alternate; }
 .adaptationSummary strong { font-size: 14px; font-weight: 600; line-height: 20px; }
 .adaptationSummary p { margin-top: 3px; color: var(--color-on-surface-variant); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 .adaptationPlan { margin: 16px 24px 0; color: var(--color-on-surface-variant); font-size: 12px; line-height: 18px; }
-.adaptationSteps { display: grid; align-content: start; gap: 12px; min-height: 0; overflow: auto; margin: 16px 24px; padding: 0; list-style: none; }
+.adaptationSteps { display: grid; flex: none; align-content: start; gap: 12px; margin: 16px 24px; padding: 0; list-style: none; }
 .adaptationSteps li { padding: 16px; border: 1px solid var(--color-outline-variant); border-radius: var(--radius-lg); background: var(--color-surface-container-lowest); }
 .adaptationSteps strong { font-size: 14px; font-weight: 600; line-height: 20px; overflow-wrap: anywhere; }
 .adaptationSteps p { margin-top: 4px; color: var(--color-on-surface-variant); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
