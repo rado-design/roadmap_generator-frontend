@@ -6,6 +6,7 @@ import { listRoadmaps } from "../../features/roadmaps/api/listRoadmaps";
 import { useCategoryCatalog, type RoadmapCategory } from "../../features/roadmaps";
 import { RESOURCES_PAGE_SIZE, useResources, useSetResourceFavorite, type ResourceItem, type ResourceSort, type StepProgressStatus } from "../../features/resources";
 import { Button, FilterSelect, Icon } from "../../shared/components";
+import { ActivityLoader } from "../../shared/components/ActivityLoader/ActivityLoader";
 import styles from "./ResourcesPage.module.scss";
 
 const stepStatusLabels: Record<StepProgressStatus, string> = {
@@ -189,6 +190,7 @@ export function ResourcesPage() {
   const [favoriteOnly, setFavoriteOnly] = useState(false);
   const [sort, setSort] = useState<ResourceSort>("recent");
   const [previewResource, setPreviewResource] = useState<ResourceItem | null>(null);
+
   const [favoriteError, setFavoriteError] = useState("");
   const favoriteMutation = useSetResourceFavorite();
   const categoryCatalog = useCategoryCatalog();
@@ -317,8 +319,8 @@ export function ResourcesPage() {
 
       {favoriteError ? <p className={styles.favoriteError} role="alert">{favoriteError}</p> : null}
       {isLoading ? (
-        <div className={styles.grid} aria-label="Chargement des ressources" aria-busy="true">
-          {Array.from({ length: 6 }, (_, index) => <div className={styles.skeleton} key={index} aria-hidden="true" />)}
+        <div className={styles.listLoading} aria-label="Récupération des ressources" aria-busy="true">
+          <ActivityLoader title="Récupération en cours" />
         </div>
       ) : isError && resources.length === 0 ? (
         <section className={styles.emptyState} role="alert"><Icon name="cloud_off" /><p>{errorMessage}</p><Button variant="outline" onClick={() => void refetch()} isLoading={isFetching}>Réessayer</Button></section>

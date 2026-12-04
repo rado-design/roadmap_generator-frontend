@@ -4,6 +4,7 @@ import { AppLayout, PageHeader } from "../../app/layouts";
 import { useRoadmaps, type RoadmapCategoryGroup, type RoadmapSort, type RoadmapStatus, type RoadmapSummary } from "../../features/roadmaps";
 import { useRoadmapGenerationStore } from "../../features/roadmaps/hooks/useRoadmapGenerationStore";
 import { Button } from "../../shared/components/Button";
+import { ActivityLoader } from "../../shared/components/ActivityLoader/ActivityLoader";
 import { FilterSelect } from "../../shared/components/FilterSelect/FilterSelect";
 import { Icon } from "../../shared/components/Icon";
 import styles from "./RoadmapsPage.module.scss";
@@ -155,10 +156,6 @@ function GenerationCard({ title, goal, stepsReceived, from }: {
   );
 }
 
-function RoadmapSkeleton() {
-  return <div className={styles.skeleton} aria-hidden="true" />;
-}
-
 export function RoadmapsPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -174,6 +171,7 @@ export function RoadmapsPage() {
     const timeout = window.setTimeout(() => setAppliedSearch(searchQuery.slice(0, 100)), 250);
     return () => window.clearTimeout(timeout);
   }, [searchQuery]);
+
   const {
     data,
     isLoading,
@@ -296,8 +294,8 @@ export function RoadmapsPage() {
       </section>
 
       {isLoading && !generationMatchesFilters ? (
-        <div className={styles.grid} aria-label="Chargement des roadmaps" aria-busy="true">
-          {Array.from({ length: 6 }, (_, index) => <RoadmapSkeleton key={index} />)}
+        <div className={styles.listLoading} aria-label="Récupération des roadmaps" aria-busy="true">
+          <ActivityLoader title="Récupération en cours" />
         </div>
       ) : isError && items.length === 0 && !generationMatchesFilters ? (
         <section className={styles.emptyState} role="alert">

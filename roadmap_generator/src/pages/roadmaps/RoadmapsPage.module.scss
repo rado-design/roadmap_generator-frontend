@@ -105,9 +105,10 @@
   gap: 20px;
 }
 
+.listLoading { display:flex; min-height:360px; align-items:center; justify-content:center; }
+
 .card,
-.createCard,
-.skeleton {
+.createCard {
   min-width: 0;
   padding: 24px;
   border: 0;
@@ -249,12 +250,6 @@
 .createCard strong { font-weight: 600; }
 .createCard > span:last-child { color: var(--color-on-surface-variant); font-size: 12px; line-height: 16px; }
 
-.skeleton {
-  min-height: 246px;
-  background: var(--color-surface-container-low);
-  animation: pulse 1.4s ease-in-out infinite alternate;
-}
-
 .emptyState {
   display: flex;
   min-height: 220px;
@@ -301,10 +296,6 @@
 }
 
 
-
-@media (prefers-reduced-motion: reduce) {
-  .skeleton { animation: none; }
-}
 
 /* Cartes claires, avec la hiérarchie compacte de la référence fournie. */
 .card {

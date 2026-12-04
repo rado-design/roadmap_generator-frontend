@@ -1,0 +1,42 @@
+.spl { position:relative; min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; background:radial-gradient(ellipse at 50% 38%,#dff0fb,#f7f9fb 64%); text-align:center; }
+.grid { position:absolute; inset:0; background-image:radial-gradient(#a9cbe0 1px,transparent 1px); background-size:30px 30px; -webkit-mask-image:radial-gradient(ellipse at center,#000 5%,transparent 68%); mask-image:radial-gradient(ellipse at center,#000 5%,transparent 68%); opacity:.7; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+.ld { display:inline-block; width:var(--s,96px); height:var(--s,96px); flex:none; vertical-align:middle; }
+.ld svg { display:block; width:100%; height:100%; overflow:visible; }
+.arc,.o1,.o2,.rg,.core,.spk,.halo { transform-origin:60px 60px; }
+.arc { animation:sp 1.5s linear infinite; }
+.o1 { animation:sp 7s linear infinite; }
+.o2 { animation:sp 5s linear infinite reverse; }
+.rg { animation:sp 40s linear infinite; }
+.core,.spk { animation:cp 2.4s ease-in-out infinite; }
+.halo { animation:hl 2.4s ease-out infinite; }
+.net line { stroke:#0ea5e9; stroke-width:1.2; stroke-linecap:round; stroke-dasharray:3 6; animation:sg 1s linear infinite; }
+.nd { fill:#0ea5e9; animation:nb 2.4s ease-in-out infinite; animation-delay:var(--d,0s); }
+.s .o1,.s .rg,.s .net,.s .halo { display:none; }
+.s .arc { stroke-width:7; }
+.s .ring { stroke-width:4; }
+.inv .arc { stroke:#fff; }
+.inv .ring { stroke:#fff; stroke-opacity:.35; }
+.inv .core { fill:#fff; }
+@keyframes sp { to { transform:rotate(360deg); } }
+@keyframes cp { 0%,100% { transform:scale(1); } 50% { transform:scale(1.14); } }
+@keyframes hl { 0% { transform:scale(.6); opacity:.9; } 100% { transform:scale(1.6); opacity:0; } }
+@keyframes sg { to { stroke-dashoffset:-18; } }
+@keyframes nb { 0%,100% { opacity:.25; transform:scale(1); } 50% { opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .ld * { animation-duration:9s!important; } }
+.pt { position:absolute; width:6px; height:6px; border-radius:50%; background:#0ea5e9; opacity:.5; animation:dr 9s ease-in-out infinite; animation-delay:var(--d,0s); }
+@keyframes dr { 0%,100% { transform:translate(0,0); opacity:.15; } 50% { transform:translate(var(--x,20px),var(--y,-30px)); opacity:.7; } }
+.wm { position:relative; margin-top:30px; color:#006591; font-size:24px; font-weight:600; letter-spacing:-.01em; line-height:32px; }
+.st { position:relative; width:360px; max-width:calc(100vw - 40px); height:24px; margin-top:10px; }
+.st span { position:absolute; inset:0; color:#3e4850; opacity:0; animation:ms 12s infinite; animation-delay:var(--d,0s); }
+@keyframes ms { 0% { opacity:0; transform:translateY(8px); } 4%,29% { opacity:1; transform:none; } 33%,100% { opacity:0; transform:translateY(-8px); } }
+.mono { position:relative; display:flex; align-items:center; gap:14px; margin-top:26px; color:#6b7a87; font:600 11px/16px Inter,system-ui,'Segoe UI',Roboto,sans-serif; letter-spacing:.14em; text-transform:uppercase; font-variant-numeric:tabular-nums; }
+.pc { counter-reset:p var(--p); }
+.pc::after { content:counter(p) " %"; }
+.tl { position:absolute; right:0; bottom:0; left:0; height:3px; overflow:hidden; background:#dbe9f3; }
+.tl span { display:block; height:100%; border-radius:0 99px 99px 0; background:linear-gradient(90deg,#0ea5e9,#10b981); transition:width .26s ease-out; }
+.mini { position:relative; display:flex; min-width:88px; align-items:center; justify-content:center; gap:8px; padding:6px 10px; border-radius:9999px; background:#f7f9fb; box-shadow:0 3px 14px rgb(0 50 80 / 12%); color:#006591; font:600 11px/16px Inter,system-ui,'Segoe UI',Roboto,sans-serif; }
+.activity { display:flex; min-width:0; width:100%; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; color:#191c1e; }
+.activity strong { font:600 14px/20px Inter,system-ui,'Segoe UI',Roboto,sans-serif; }
+.activity>span:last-child { color:#3e4850; font:400 13px/19px Inter,system-ui,'Segoe UI',Roboto,sans-serif; }
+@media(max-width:560px) { .wm { margin-top:24px; } .mono { margin-top:24px; } }

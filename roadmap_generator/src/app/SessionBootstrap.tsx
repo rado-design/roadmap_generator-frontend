@@ -1,9 +1,8 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useAuthStore } from "../shared/lib/authStore";
 import { refreshAccessToken } from "../shared/lib/axios";
-import { Icon } from "../shared/components/Icon";
+import { RoadmapSplashLoader } from "../shared/components/RoadmapLoader/RoadmapLoader";
 import { useRoadmapGenerationStore } from "../features/roadmaps/hooks/useRoadmapGenerationStore";
-import styles from "./SessionBootstrap.module.scss";
 
 interface SessionBootstrapProps {
   children: ReactNode;
@@ -22,10 +21,25 @@ interface SessionBootstrapProps {
  */
 export function SessionBootstrap({ children }: SessionBootstrapProps) {
   const status = useAuthStore((state) => state.status);
+  const [progress, setProgress] = useState(0);
+  const [showLoader, setShowLoader] = useState(true);
 
   useEffect(() => {
-    refreshAccessToken();
+    void refreshAccessToken();
   }, []);
+
+  useEffect(() => {
+    if (status !== "idle") {
+      setProgress(100);
+      const timeout = window.setTimeout(() => setShowLoader(false), 220);
+      return () => window.clearTimeout(timeout);
+    }
+
+    const interval = window.setInterval(() => {
+      setProgress((current) => current >= 92 ? current : Math.min(92, current + Math.max(1, Math.ceil((92 - current) * 0.08))));
+    }, 260);
+    return () => window.clearInterval(interval);
+  }, [status]);
 
   useEffect(() => {
     if (status === "authenticated") {
@@ -33,19 +47,8 @@ export function SessionBootstrap({ children }: SessionBootstrapProps) {
     }
   }, [status]);
 
-  if (status === "idle") {
-    return (
-      <main className={styles.loading} role="status" aria-live="polite">
-        <div className={styles.brand}>
-          <Icon name="auto_awesome_motion" filled />
-          <span>RoadmapAI</span>
-        </div>
-        <p>Restauration de votre session…</p>
-        <span className={styles.progressTrack} aria-hidden="true">
-          <span />
-        </span>
-      </main>
-    );
+  if (status === "idle" || showLoader) {
+    return <RoadmapSplashLoader progress={progress} />;
   }
 
   return children;
