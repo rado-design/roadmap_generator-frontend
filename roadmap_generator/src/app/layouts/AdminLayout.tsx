@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, NavLink, useNavigate } from "react-router";
+import { createPortal } from "react-dom";
 import { apiClient } from "../../shared/lib/axios";
 import { queryClient } from "../../shared/lib/queryClient";
 import { useAuthStore } from "../../shared/lib/authStore";
@@ -9,10 +10,10 @@ import { LogoutConfirmDialog } from "../../shared/components/LogoutConfirmDialog
 import styles from "./AdminLayout.module.scss";
 
 const links = [
-  { label: "Tableau de bord", icon: "dashboard", href: "/admin", section: "dashboard" },
-  { label: "Utilisateurs", icon: "group", href: "/admin/users", section: "users" },
-  { label: "Paramètres", icon: "settings", href: "/admin/settings", section: "settings" },
-  { label: "Compte admin", icon: "verified_user", href: "/admin/account", section: "account" },
+  { label: "Tableau de bord", mobileLabel: "Accueil", icon: "dashboard", href: "/admin", section: "dashboard", end: true },
+  { label: "Utilisateurs", mobileLabel: "Utilisateurs", icon: "group", href: "/admin/users", section: "users", end: false },
+  { label: "Paramètres", mobileLabel: "Paramètres", icon: "settings", href: "/admin/settings", section: "settings", end: false },
+  { label: "Compte admin", mobileLabel: "Compte", icon: "verified_user", href: "/admin/account", section: "account", end: false },
 ];
 
 export function AdminLayout({ children, activeSection = "dashboard", onSearch }: { children: ReactNode; activeSection?: string; onSearch?: (query: string) => void }) {
@@ -65,6 +66,12 @@ export function AdminLayout({ children, activeSection = "dashboard", onSearch }:
         </div>
       </div>
       <LogoutConfirmDialog open={logoutOpen} isLoading={logoutBusy} onConfirm={() => void logout()} onCancel={() => setLogoutOpen(false)} />
+      {createPortal(
+        <nav className={styles.mobileNavigation} aria-label="Navigation administration">
+          {links.map(({ mobileLabel, icon, href, end }) => <NavLink key={href} to={href} end={end} aria-label={mobileLabel} className={({ isActive }) => `${styles.mobileNavLink} ${isActive ? styles.mobileActive : ""}`.trim()}><Icon name={icon} /><span>{mobileLabel}</span></NavLink>)}
+        </nav>,
+        document.body,
+      )}
     </div>
   );
 }
