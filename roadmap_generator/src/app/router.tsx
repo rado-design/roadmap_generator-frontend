@@ -15,6 +15,7 @@ import { AdminDashboardPage } from "../pages/admin/AdminDashboardPage";
 import { AdminUsersPage } from "../pages/admin/AdminUsersPage";
 import { AdminUserDetailPage } from "../pages/admin/AdminUserDetailPage";
 import { AdminSettingsPage } from "../pages/admin/AdminSettingsPage";
+import { AdminAccountPage } from "../pages/admin/AdminAccountPage";
 import { PublicOnlyRoute, RequireAdminRoute, RequireAuthRoute } from "./RouteGuards";
 
 export const router = createBrowserRouter([
@@ -33,6 +34,10 @@ export const router = createBrowserRouter([
   {
     path: "/admin/settings",
     element: <RequireAdminRoute><AdminSettingsPage /></RequireAdminRoute>,
+  },
+  {
+    path: "/admin/account",
+    element: <RequireAdminRoute><AdminAccountPage /></RequireAdminRoute>,
   },
   {
     path: "/dashboard",

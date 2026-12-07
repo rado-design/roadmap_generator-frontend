@@ -12,7 +12,7 @@ const links = [
   { label: "Tableau de bord", icon: "dashboard", href: "/admin", section: "dashboard" },
   { label: "Utilisateurs", icon: "group", href: "/admin/users", section: "users" },
   { label: "Paramètres", icon: "settings", href: "/admin/settings", section: "settings" },
-  { label: "Compte admin", icon: "verified_user", href: "#", section: "account" },
+  { label: "Compte admin", icon: "verified_user", href: "/admin/account", section: "account" },
 ];
 
 export function AdminLayout({ children, activeSection = "dashboard", onSearch }: { children: ReactNode; activeSection?: string; onSearch?: (query: string) => void }) {
