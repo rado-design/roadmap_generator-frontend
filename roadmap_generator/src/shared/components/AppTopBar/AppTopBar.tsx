@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getCurrentUser } from "../../../features/users";
 import { Icon } from "../Icon";
@@ -7,6 +7,11 @@ import styles from "./AppTopBar.module.scss";
 
 interface AppTopBarProps {
   actions?: ReactNode;
+  brandTo?: string;
+  brandSuffix?: ReactNode;
+  searchLabel?: string;
+  searchPlaceholder?: string;
+  variant?: "default" | "admin";
   onSearch?: (query: string) => void;
   onLogout: () => void;
   isLoggingOut: boolean;
@@ -15,6 +20,11 @@ interface AppTopBarProps {
 
 export function AppTopBar({
   actions,
+  brandTo = "/dashboard",
+  brandSuffix,
+  searchLabel = "Rechercher une roadmap",
+  searchPlaceholder = "Rechercher une roadmap…",
+  variant = "default",
   onSearch,
   onLogout,
   isLoggingOut,
@@ -30,6 +40,7 @@ export function AppTopBar({
   });
   const [query, setQuery] = useState("");
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const location = useLocation();
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const currentUserQuery = useQuery({ queryKey: ["users", "me"], queryFn: getCurrentUser });
   const currentUser = currentUserQuery.data;
@@ -68,15 +79,16 @@ export function AppTopBar({
   };
 
   return (
-    <header className={styles.topBar}>
+    <header className={`${styles.topBar} ${variant === "admin" ? styles.admin : ""}`}>
       <div className={styles.inner}>
-        <Link className={styles.brand} to="/dashboard" aria-label="RoadmapAI, tableau de bord">
-          RoadmapAI
-        </Link>
+        <div className={styles.brandArea}>
+          <Link className={styles.brand} to={brandTo} aria-label="RoadmapAI, tableau de bord">RoadmapAI</Link>
+          {brandSuffix}
+        </div>
 
         <form className={styles.search} role="search" onSubmit={handleSubmit}>
           <label className={styles.visuallyHidden} htmlFor="app-search">
-            Rechercher une roadmap
+            {searchLabel}
           </label>
           <Icon name="search" className={styles.searchIcon} />
           <input
@@ -84,7 +96,7 @@ export function AppTopBar({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Rechercher une roadmap…"
+            placeholder={searchPlaceholder}
             autoComplete="off"
           />
         </form>
@@ -132,6 +144,12 @@ export function AppTopBar({
                   <div><strong>{displayName}</strong><span>{currentUser?.email}</span></div>
                 </div>
                 <div className={styles.profileMenuLinks}>
+                  {currentUser?.role === "admin" ? (
+                    <Link to={location.pathname.startsWith("/admin") ? "/dashboard" : "/admin"} onClick={() => setProfileMenuOpen(false)}>
+                      <Icon name={location.pathname.startsWith("/admin") ? "person" : "admin_panel_settings"} />
+                      {location.pathname.startsWith("/admin") ? "Interface utilisateur" : "Espace admin"}
+                    </Link>
+                  ) : null}
                   <Link to="/settings" state={{ settingsSection: "general" }} onClick={() => setProfileMenuOpen(false)}><Icon name="manage_accounts" />Mon compte</Link>
                   <Link to="/settings" state={{ settingsSection: "security" }} onClick={() => setProfileMenuOpen(false)}><Icon name="lock" />Mot de passe</Link>
                   <Link to="/settings" state={{ settingsSection: "quota" }} onClick={() => setProfileMenuOpen(false)}><Icon name="credit_card" />Quotas d’utilisation</Link>

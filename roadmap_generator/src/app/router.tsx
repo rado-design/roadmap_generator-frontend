@@ -11,9 +11,14 @@ import { RoadmapDetailPage } from "../pages/roadmap-detail";
 import { GenerateRoadmapPage } from "../pages/generate-roadmap";
 import { ResourcesPage } from "../pages/resources";
 import { SettingsPage } from "../pages/settings";
-import { PublicOnlyRoute, RequireAuthRoute } from "./RouteGuards";
+import { AdminDashboardPage } from "../pages/admin/AdminDashboardPage";
+import { PublicOnlyRoute, RequireAdminRoute, RequireAuthRoute } from "./RouteGuards";
 
 export const router = createBrowserRouter([
+  {
+    path: "/admin",
+    element: <RequireAdminRoute><AdminDashboardPage /></RequireAdminRoute>,
+  },
   {
     path: "/dashboard",
     element: (

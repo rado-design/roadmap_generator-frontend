@@ -2,6 +2,7 @@ import { apiClient } from "../../../shared/lib/axios";
 
 export interface CurrentUser {
   id: number;
+  role: "user" | "admin";
   email: string;
   first_name: string | null;
   name: string | null;
