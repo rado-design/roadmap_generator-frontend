@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { apiClient } from "../../shared/lib/axios";
 import { queryClient } from "../../shared/lib/queryClient";
 import { useAuthStore } from "../../shared/lib/authStore";
@@ -11,7 +11,7 @@ import styles from "./AdminLayout.module.scss";
 const links = [
   { label: "Tableau de bord", icon: "dashboard", href: "/admin", section: "dashboard" },
   { label: "Utilisateurs", icon: "group", href: "/admin/users", section: "users" },
-  { label: "Paramètres", icon: "settings", href: "#", section: "settings" },
+  { label: "Paramètres", icon: "settings", href: "/admin/settings", section: "settings" },
   { label: "Compte admin", icon: "verified_user", href: "#", section: "account" },
 ];
 
@@ -53,17 +53,17 @@ export function AdminLayout({ children, activeSection = "dashboard", onSearch }:
       <div className={styles.shell}>
         <aside className={styles.sidebar} aria-label="Navigation administration">
           <div className={styles.brand}><span className={styles.brandIcon}><Icon name="verified_user" /></span><span><strong>Espace admin</strong><small>RoadmapAI</small></span></div>
-          <nav>{links.map(({ label, icon, href, section }) => <a key={label} href={href} className={`${styles.navLink} ${activeSection === section ? styles.active : ""}`}><Icon name={icon} /><span>{label}</span></a>)}</nav>
+          <nav>{links.map(({ label, icon, href, section }) => <Link key={label} to={href} className={`${styles.navLink} ${activeSection === section ? styles.active : ""}`}><Icon name={icon} /><span>{label}</span></Link>)}</nav>
           <div className={styles.sidebarBottom}><button type="button" className={styles.logoutLink} onClick={() => setLogoutOpen(true)}><Icon name="logout" />Déconnexion</button></div>
         </aside>
         <div className={styles.workspace}>
           <main className={styles.main}>{children}</main>
+          <footer className={styles.footer}>
+            <span>© {new Date().getFullYear()} RoadmapAI. Espace réservé à l’administration.</span>
+            <a href="#" onClick={(event) => event.preventDefault()}>Support &amp; Aide</a>
+          </footer>
         </div>
       </div>
-      <footer className={styles.footer}>
-        <span>© {new Date().getFullYear()} RoadmapAI. Espace réservé à l’administration.</span>
-        <a href="#" onClick={(event) => event.preventDefault()}>Support &amp; Aide</a>
-      </footer>
       <LogoutConfirmDialog open={logoutOpen} isLoading={logoutBusy} onConfirm={() => void logout()} onCancel={() => setLogoutOpen(false)} />
     </div>
   );

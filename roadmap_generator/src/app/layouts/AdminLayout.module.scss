@@ -1,6 +1,6 @@
-.layout { display: flex; min-height: 100vh; flex-direction: column; background: #f7f9fb; color: #191c1e; font-family: Inter, system-ui, "Segoe UI", Roboto, sans-serif; }
-.shell { display: flex; flex: 1; min-width: 0; align-items: stretch; }
-.sidebar { display: flex; width: 256px; flex: none; flex-direction: column; gap: 4px; padding: 20px 16px; border-right: 1px solid #e0e3e5; background: #f2f4f6; }
+.layout { display: flex; width: 100%; height: 111.111111dvh; min-height: 0; flex-direction: column; overflow: hidden; background: #f7f9fb; color: #191c1e; font-family: Inter, system-ui, "Segoe UI", Roboto, sans-serif; }
+.shell { display: grid; flex: 1; min-width: 0; min-height: 0; grid-template-columns: 256px minmax(0,1fr); align-items: stretch; overflow: hidden; }
+.sidebar { display: flex; width: 256px; min-height: 0; flex-direction: column; gap: 4px; overflow-y: auto; padding: 20px 16px; border-right: 1px solid #e0e3e5; background: #f2f4f6; }
 .brand { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 4px 8px 16px; border-bottom: 1px solid #e0e3e5; }
 .brandIcon { display: grid; width: 40px; height: 40px; flex: none; place-items: center; border-radius: 8px; background: #c9e6ff; color: #006591; }
 .brandIcon :global(.material-symbols-outlined) { font-size: 20px; }
@@ -16,10 +16,10 @@
 .sidebarBottom { margin-top: auto; padding-top: 20px; }
 .logoutLink { width: 100%; color: #ba1a1a; }
 .logoutLink:hover { background: #ffe3e0; color: #9b1c1c; }
-.workspace { display: flex; min-width: 0; flex: 1; flex-direction: column; }
-.main { width: 100%; min-width: 0; flex: 1; padding: 32px 40px 40px; }
+.workspace { min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; }
+.main { width: 100%; min-width: 0; padding: 32px 40px 40px; }
 .footer { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 40px; border-top: 1px solid #e0e3e5; background: #f7f9fb; color: #3e4850; font-size: 12px; line-height: 16px; }
 .footer a { color: #191c1e; text-decoration: none; }
 .footer a:hover { text-decoration: underline; }
 .adminTag { display: inline-flex; height: 22px; align-items: center; margin-left: 10px; padding: 0 10px; border-radius: 9999px; background: #0ea5e9; color: #fff; font-size: 12px; font-weight: 500; line-height: 16px; }
-@media (max-width: 960px) { .sidebar { display: none; } .main { padding: 24px 16px 40px; } .footer { padding: 20px 16px; } }
+@media (max-width: 960px) { .shell { display: block; } .sidebar { display: none; } .workspace { height: 100%; } .main { padding: 24px 16px 40px; } .footer { padding: 20px 16px; } }

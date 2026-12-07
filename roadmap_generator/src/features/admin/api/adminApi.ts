@@ -37,6 +37,7 @@ export interface AdminPlan {
   adjustments_limit: number | null;
   period: "month" | "lifetime";
   is_default: boolean;
+  created_at?: string;
 }
 
 export interface AdminPlanList { items: AdminPlan[]; }
@@ -70,5 +71,10 @@ export async function updateAdminUserStatus(userId: number, isActive: boolean) {
 
 export async function listAdminPlans() {
   const response = await apiClient.get<AdminPlanList>("api/v1/admin/plans");
+  return response.data;
+}
+
+export async function updateAdminPlan(planId: number, payload: Partial<Pick<AdminPlan, "name" | "generations_limit" | "adjustments_limit" | "period" | "is_default">>) {
+  const response = await apiClient.patch<AdminPlan>(`api/v1/admin/plans/${planId}`, payload);
   return response.data;
 }
