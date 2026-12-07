@@ -206,6 +206,10 @@
   .actions { margin-left: auto; }
 }
 
+@media (max-width: 960px) {
+  .admin .search { display: none; }
+}
+
 @media (max-width: 480px) {
   .inner { gap: 8px; padding-inline: 12px; }
   .actions { gap: 2px; }

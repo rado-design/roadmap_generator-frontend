@@ -12,12 +12,22 @@ import { GenerateRoadmapPage } from "../pages/generate-roadmap";
 import { ResourcesPage } from "../pages/resources";
 import { SettingsPage } from "../pages/settings";
 import { AdminDashboardPage } from "../pages/admin/AdminDashboardPage";
+import { AdminUsersPage } from "../pages/admin/AdminUsersPage";
+import { AdminUserDetailPage } from "../pages/admin/AdminUserDetailPage";
 import { PublicOnlyRoute, RequireAdminRoute, RequireAuthRoute } from "./RouteGuards";
 
 export const router = createBrowserRouter([
   {
     path: "/admin",
     element: <RequireAdminRoute><AdminDashboardPage /></RequireAdminRoute>,
+  },
+  {
+    path: "/admin/users",
+    element: <RequireAdminRoute><AdminUsersPage /></RequireAdminRoute>,
+  },
+  {
+    path: "/admin/users/:userId",
+    element: <RequireAdminRoute><AdminUserDetailPage /></RequireAdminRoute>,
   },
   {
     path: "/dashboard",

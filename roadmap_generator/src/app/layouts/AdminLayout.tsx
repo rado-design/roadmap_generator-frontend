@@ -9,13 +9,13 @@ import { LogoutConfirmDialog } from "../../shared/components/LogoutConfirmDialog
 import styles from "./AdminLayout.module.scss";
 
 const links = [
-  { label: "Tableau de bord", icon: "dashboard", active: true },
-  { label: "Utilisateurs", icon: "group" },
-  { label: "Paramètres", icon: "settings" },
-  { label: "Compte admin", icon: "verified_user" },
+  { label: "Tableau de bord", icon: "dashboard", href: "/admin", section: "dashboard" },
+  { label: "Utilisateurs", icon: "group", href: "/admin/users", section: "users" },
+  { label: "Paramètres", icon: "settings", href: "#", section: "settings" },
+  { label: "Compte admin", icon: "verified_user", href: "#", section: "account" },
 ];
 
-export function AdminLayout({ children }: { children: ReactNode }) {
+export function AdminLayout({ children, activeSection = "dashboard", onSearch }: { children: ReactNode; activeSection?: string; onSearch?: (query: string) => void }) {
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [logoutBusy, setLogoutBusy] = useState(false);
   const [logoutError, setLogoutError] = useState<string>();
@@ -45,6 +45,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         brandSuffix={<span className={styles.adminTag}>Admin</span>}
         searchLabel="Rechercher un utilisateur"
         searchPlaceholder="Rechercher un utilisateur…"
+        onSearch={onSearch}
         onLogout={() => setLogoutOpen(true)}
         isLoggingOut={logoutBusy}
         logoutError={logoutError}
@@ -52,7 +53,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       <div className={styles.shell}>
         <aside className={styles.sidebar} aria-label="Navigation administration">
           <div className={styles.brand}><span className={styles.brandIcon}><Icon name="verified_user" /></span><span><strong>Espace admin</strong><small>RoadmapAI</small></span></div>
-          <nav>{links.map(({ label, icon, active }) => <a key={label} href="#" className={`${styles.navLink} ${active ? styles.active : ""}`}><Icon name={icon} /><span>{label}</span></a>)}</nav>
+          <nav>{links.map(({ label, icon, href, section }) => <a key={label} href={href} className={`${styles.navLink} ${activeSection === section ? styles.active : ""}`}><Icon name={icon} /><span>{label}</span></a>)}</nav>
           <div className={styles.sidebarBottom}><button type="button" className={styles.logoutLink} onClick={() => setLogoutOpen(true)}><Icon name="logout" />Déconnexion</button></div>
         </aside>
         <div className={styles.workspace}>

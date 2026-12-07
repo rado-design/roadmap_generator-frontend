@@ -9,7 +9,7 @@ const unavailable = "Donnée non disponible via l’API.";
 export function AdminDashboardPage() {
   const users = useQuery({
     queryKey: ["admin", "users", "total"],
-    queryFn: listAdminUsers,
+    queryFn: () => listAdminUsers({ limit: 1, offset: 0 }),
   });
   const metrics = [
     { title: "Utilisateurs inscrits", value: users.isLoading ? "—" : users.isError ? "—" : users.data?.total.toLocaleString("fr-FR") ?? "—", caption: users.isError ? "Nombre indisponible" : "Comptes sur la plateforme", icon: "group", tone: "blue" },
