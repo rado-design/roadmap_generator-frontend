@@ -1,5 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { listRoadmaps, type RoadmapCategoryGroup, type RoadmapSort, type RoadmapStatus } from "../api/listRoadmaps";
+import { roadmapKeys } from "../queryKeys";
 
 export const ROADMAPS_PAGE_SIZE = 20;
 
@@ -22,7 +23,7 @@ export function useRoadmaps({ search, status, category, sort, archived }: UseRoa
   };
 
   return useInfiniteQuery({
-    queryKey: ["roadmaps", params],
+    queryKey: [...roadmapKeys.lists(), params],
     initialPageParam: 0,
     queryFn: ({ pageParam }) => listRoadmaps({ ...params, offset: pageParam }),
     getNextPageParam: (lastPage) => {

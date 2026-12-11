@@ -1,4 +1,5 @@
 export { ROADMAPS_PAGE_SIZE, useRoadmaps } from "./hooks/useRoadmaps";
+export { roadmapKeys } from "./queryKeys";
 export { useRoadmapDetail } from "./hooks/useRoadmapDetail";
 export { useRoadmapLearnerProfile } from "./hooks/useRoadmapLearnerProfile";
 export { useCategoryCatalog } from "./hooks/useCategoryCatalog";

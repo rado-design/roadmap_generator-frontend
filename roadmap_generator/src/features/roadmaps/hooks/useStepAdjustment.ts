@@ -5,6 +5,7 @@ import {
   proposeStepAdjustment,
   rejectStepAdjustment,
 } from "../api/stepAdjustments";
+import { roadmapKeys } from "../queryKeys";
 
 export function useProposeStepAdjustment(roadmapId: number) {
   const queryClient = useQueryClient();
@@ -23,7 +24,7 @@ interface DecideStepAdjustmentVariables {
 
 export function useDecideStepAdjustment(roadmapId: number) {
   const queryClient = useQueryClient();
-  const detailKey = ["roadmaps", "detail", roadmapId] as const;
+  const detailKey = roadmapKeys.detail(roadmapId);
 
   return useMutation({
     mutationFn: async ({ stepId, adjustmentId, decision }: DecideStepAdjustmentVariables) => {
@@ -46,11 +47,12 @@ export function useDecideStepAdjustment(roadmapId: number) {
         };
       });
     },
-    onSettled: async () => {
+    onSettled: async (_result, _error, { stepId }) => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: detailKey }),
-        queryClient.invalidateQueries({ queryKey: ["roadmaps", "step-adjustment-history", roadmapId] }),
-        queryClient.invalidateQueries({ queryKey: ["roadmaps"] }),
+        queryClient.invalidateQueries({ queryKey: detailKey, exact: true }),
+        // Seule l'étape ajustée voit son historique changer
+        queryClient.invalidateQueries({ queryKey: roadmapKeys.stepHistory(roadmapId, stepId), exact: true }),
+        queryClient.invalidateQueries({ queryKey: roadmapKeys.lists() }),
         queryClient.invalidateQueries({ queryKey: ["resources"] }),
       ]);
     },

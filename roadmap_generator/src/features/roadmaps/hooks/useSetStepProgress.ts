@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { setStepProgress } from "../api/setStepProgress";
 import type { RoadmapDetail, StepProgressStatus } from "../api/getRoadmapDetail";
+import { roadmapKeys } from "../queryKeys";
 
 interface UpdateStepProgressVariables {
   roadmapId: number;
@@ -14,7 +15,7 @@ function countCompleted(steps: RoadmapDetail["steps"]) {
 
 export function useSetStepProgress(roadmapId: number | null) {
   const queryClient = useQueryClient();
-  const queryKey = ["roadmaps", "detail", roadmapId] as const;
+  const queryKey = roadmapKeys.detail(roadmapId);
 
   return useMutation({
     mutationFn: ({ stepId, status }: UpdateStepProgressVariables) => {
@@ -22,7 +23,7 @@ export function useSetStepProgress(roadmapId: number | null) {
       return setStepProgress(roadmapId, stepId, status);
     },
     onMutate: async ({ stepId, status }) => {
-      await queryClient.cancelQueries({ queryKey });
+      await queryClient.cancelQueries({ queryKey, exact: true });
       const previousRoadmap = queryClient.getQueryData<RoadmapDetail>(queryKey);
 
       if (previousRoadmap) {
@@ -63,10 +64,15 @@ export function useSetStepProgress(roadmapId: number | null) {
         return { ...current, steps, completed_steps: countCompleted(steps) };
       });
     },
-    onSettled: async () => {
+    onSettled: async (_result, _error, { stepId }) => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey }),
-        queryClient.invalidateQueries({ queryKey: ["roadmaps"] }),
+        // detail uniquement (exact) : ne touche ni learner-profile, ni revisions
+        queryClient.invalidateQueries({ queryKey, exact: true }),
+        // le statut de l'étape conditionne can_undo de SON historique, pas celui des autres
+        ...(roadmapId !== null
+          ? [queryClient.invalidateQueries({ queryKey: roadmapKeys.stepHistory(roadmapId, stepId), exact: true })]
+          : []),
+        queryClient.invalidateQueries({ queryKey: roadmapKeys.lists() }),
         queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
       ]);
     },
