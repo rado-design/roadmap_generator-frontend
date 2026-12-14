@@ -3,7 +3,7 @@ import {
   AuthLayout,
   AuthBrandHeader,
   AuthCard,
-  SocialAuthButtons,
+  // SocialAuthButtons,
 } from "../../features/auth";
 import { LoginForm } from "../../features/auth/components/LoginForm/LoginForm";
 import type { LoginResponse } from "../../features/auth/api/loginUser";
@@ -40,11 +40,11 @@ export function LoginPage() {
 
         <LoginForm onSuccess={handleSuccess} />
 
-        <div className={styles.divider}>
+        {/* <div className={styles.divider}>
           <span>Ou se connecter avec</span>
         </div>
 
-        <SocialAuthButtons />
+        <SocialAuthButtons /> */}
       </AuthCard>
 
       <p className={styles.footerLink}>

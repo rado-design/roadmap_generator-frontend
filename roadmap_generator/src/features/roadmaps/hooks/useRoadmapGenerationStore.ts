@@ -15,6 +15,7 @@ import type {
   RoadmapGenerationSnapshot,
 } from "../api/generateRoadmap";
 import { getRoadmapDetail, type RoadmapDetail, type RoadmapResource } from "../api/getRoadmapDetail";
+import { roadmapKeys } from "../queryKeys";
 
 export interface RoadmapGenerationStep extends GeneratedRoadmapStep {
   resources: RoadmapResource[] | null;
@@ -162,7 +163,8 @@ function waitBeforeReconnect(attempt: number) {
 
 async function refreshRoadmapQueries() {
   await Promise.all([
-    queryClient.invalidateQueries({ queryKey: ["roadmaps"] }),
+    queryClient.invalidateQueries({ queryKey: roadmapKeys.lists() }),
+    queryClient.invalidateQueries({ queryKey: roadmapKeys.resourceFilterOptions() }),
     queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
     queryClient.invalidateQueries({ queryKey: ["users", "me", "usage"] }),
   ]);
@@ -241,7 +243,7 @@ export const useRoadmapGenerationStore = createStore<RoadmapGenerationState>(
           return undefined;
         }
         const response = await queryClient.fetchQuery({
-          queryKey: ["roadmaps", "detail", snapshot.roadmap_id],
+          queryKey: roadmapKeys.detail(snapshot.roadmap_id),
           queryFn: () => getRoadmapDetail(snapshot.roadmap_id!),
         });
         return finishWithRoadmap(response);

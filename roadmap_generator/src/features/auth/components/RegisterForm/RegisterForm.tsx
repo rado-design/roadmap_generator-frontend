@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "../../../../shared/components/Input";
-import { Checkbox } from "../../../../shared/components/Checkbox";
+// import { Checkbox } from "../../../../shared/components/Checkbox";
 import { Button } from "../../../../shared/components/Button";
 import { registerSchema, type RegisterFormValues } from "../../schemas/registerSchema";
 import { useRegisterMutation } from "../../hooks/useRegisterMutation";
@@ -77,7 +77,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
         {...register("password")}
       />
 
-      <Checkbox
+      {/* <Checkbox
         error={errors.acceptTerms?.message}
         label={
           <>
@@ -101,7 +101,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
           </>
         }
         {...register("acceptTerms")}
-      />
+      /> */}
 
       {error && (
         <p className={styles.formError} role="alert">

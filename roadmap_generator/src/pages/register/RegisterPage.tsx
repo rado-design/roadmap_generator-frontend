@@ -5,7 +5,7 @@ import {
   AuthBrandHeader,
   AuthCard,
   RegisterForm,
-  SocialAuthButtons,
+  // SocialAuthButtons,
 } from "../../features/auth";
 import styles from "./RegisterPage.module.scss";
 
@@ -49,11 +49,11 @@ export function RegisterPage() {
             <RegisterForm onSuccess={handleSuccess} />
 
 
-            <div className={styles.divider}>
+            {/* <div className={styles.divider}>
               <span>Ou s'inscrire avec</span>
             </div>
 
-            <SocialAuthButtons />
+            <SocialAuthButtons /> */}
           </>
         )}
       </AuthCard>
