@@ -14,6 +14,7 @@ import { SettingsPage } from "../pages/settings";
 import { AdminDashboardPage } from "../pages/admin/AdminDashboardPage";
 import { AdminUsersPage } from "../pages/admin/AdminUsersPage";
 import { AdminUserDetailPage } from "../pages/admin/AdminUserDetailPage";
+import { AdminFeedbackPage } from "../pages/admin/AdminFeedbackPage";
 import { AdminSettingsPage } from "../pages/admin/AdminSettingsPage";
 import { AdminAccountPage } from "../pages/admin/AdminAccountPage";
 import { PublicOnlyRoute, RequireAdminRoute, RequireAuthRoute } from "./RouteGuards";
@@ -30,6 +31,10 @@ export const router = createBrowserRouter([
   {
     path: "/admin/users/:userId",
     element: <RequireAdminRoute><AdminUserDetailPage /></RequireAdminRoute>,
+  },
+  {
+    path: "/admin/feedback",
+    element: <RequireAdminRoute><AdminFeedbackPage /></RequireAdminRoute>,
   },
   {
     path: "/admin/settings",

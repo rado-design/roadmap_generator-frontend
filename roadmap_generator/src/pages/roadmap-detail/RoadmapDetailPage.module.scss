@@ -51,6 +51,8 @@
 .journeyActions { display: grid; gap: 10px; padding-top: 4px; }
 .journeyActions :global(button) { width: 100%; min-height: 38px; padding: 7px 10px; box-shadow: none; }
 .journeyActions .adaptButton { background: #09658a; color: #fff; }
+.journeyActions .feedbackButton { border-color: var(--color-outline-variant); --feedback-icon-accent: var(--color-primary); }
+.journeyActions .feedbackButtonIcon { font-size: 19px; }
 .journeyActions .adaptationUndoError { margin: 0; }
 .revisionsError { display: grid; gap: 8px; color: var(--color-error); font-size: 13px; line-height: 18px; }
 .revisionsError :global(button) { width: 100%; }

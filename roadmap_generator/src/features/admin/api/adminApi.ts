@@ -1,4 +1,12 @@
 import { apiClient } from "../../../shared/lib/axios";
+import type {
+  FeedbackActionable,
+  FeedbackDevice,
+  FeedbackHelpfulness,
+  FeedbackLevel,
+  FeedbackPreviousMethod,
+  FeedbackUnderstanding,
+} from "../../feedback";
 
 export interface AdminUser {
   id: number;
@@ -76,5 +84,81 @@ export async function listAdminPlans() {
 
 export async function updateAdminPlan(planId: number, payload: Partial<Pick<AdminPlan, "name" | "generations_limit" | "adjustments_limit" | "period" | "is_default">>) {
   const response = await apiClient.patch<AdminPlan>(`api/v1/admin/plans/${planId}`, payload);
+  return response.data;
+}
+
+export interface AdminFeedbackItem {
+  id: number;
+  user_id: number;
+  user_email: string;
+  goal: string;
+  starting_level: FeedbackLevel;
+  could_help: FeedbackHelpfulness;
+  device: FeedbackDevice;
+  created_at: string;
+}
+
+export interface AdminFeedbackList {
+  items: AdminFeedbackItem[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface AdminFeedbackDetail extends AdminFeedbackItem {
+  understood_quickly: FeedbackUnderstanding;
+  ease_create: number;
+  ease_features: number;
+  confusing_points: string | null;
+  problem_solved: string;
+  previous_method: FeedbackPreviousMethod;
+  roadmap_fit: number;
+  steps_realistic: number;
+  resources_relevant: number;
+  actionable: FeedbackActionable;
+  missing_points: string | null;
+  progress_clarity: number | null;
+  top_improvement: string;
+  other_remarks: string | null;
+}
+
+export interface FeedbackAverages {
+  ease_create: number | null;
+  ease_features: number | null;
+  roadmap_fit: number | null;
+  steps_realistic: number | null;
+  resources_relevant: number | null;
+  progress_clarity: number | null;
+}
+
+export interface FeedbackStats {
+  total: number;
+  averages: FeedbackAverages;
+  could_help: Record<FeedbackHelpfulness, number>;
+}
+
+export interface AdminFeedbackFilter {
+  limit: number;
+  offset: number;
+  could_help?: FeedbackHelpfulness;
+  starting_level?: FeedbackLevel;
+  device?: FeedbackDevice;
+  search?: string;
+  created_from?: string;
+  created_to?: string;
+}
+
+export async function listAdminFeedback(filter: AdminFeedbackFilter) {
+  const response = await apiClient.get<AdminFeedbackList>("api/v1/admin/feedback", { params: filter });
+  return response.data;
+}
+
+export async function getAdminFeedbackStats() {
+  const response = await apiClient.get<FeedbackStats>("api/v1/admin/feedback/stats");
+  return response.data;
+}
+
+export async function getAdminFeedbackDetail(feedbackId: number) {
+  const response = await apiClient.get<AdminFeedbackDetail>(`api/v1/admin/feedback/${feedbackId}`);
   return response.data;
 }

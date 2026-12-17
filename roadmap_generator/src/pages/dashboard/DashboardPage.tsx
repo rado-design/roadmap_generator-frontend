@@ -2,9 +2,10 @@ import { useMemo, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import { AppLayout, PageHeader } from "../../app/layouts";
 import { useDashboardRoadmaps, type DashboardDistributionItem, type DashboardRoadmap } from "../../features/dashboard";
+import { useFeedbackEligibility, useFeedbackModalStore } from "../../features/feedback";
 import { useRoadmapGenerationStore } from "../../features/roadmaps/hooks/useRoadmapGenerationStore";
 import { Button } from "../../shared/components/Button";
-import { Icon } from "../../shared/components/Icon";
+import { FeedbackIcon, Icon } from "../../shared/components/Icon";
 import styles from "./DashboardPage.module.scss";
 
 const categoryLabels: Record<string, string> = {
@@ -126,6 +127,8 @@ function StatusDistributionPanel({ items, isLoading, onCreate }: { items: Dashbo
 export function DashboardPage() {
   const { data, isLoading, isError, error, refetch, isFetching } = useDashboardRoadmaps();
   const generation = useRoadmapGenerationStore();
+  const { canShowFeedback } = useFeedbackEligibility();
+  const openFeedbackModal = useFeedbackModalStore((state) => state.open);
   const [searchQuery, setSearchQuery] = useState("");
   const roadmaps = data?.recent_roadmaps ?? EMPTY_ROADMAPS;
   const filteredRoadmaps = useMemo(() => {
@@ -148,6 +151,19 @@ export function DashboardPage() {
         <div><p className={styles.welcomeTitle}>{displayName ? `Bonjour ${displayName} !` : "Bienvenue !"}</p><p>{total === 0 ? "Créez votre premier parcours et commencez à apprendre à votre rythme." : `${completed} roadmap${completed === 1 ? " terminée" : "s terminées"} sur ${total}. Continuez à avancer à votre rythme.`}</p></div>
         {total > 0 && <Link className={styles.welcomeAction} to={nextRoadmap ? `/roadmaps/${nextRoadmap.id}` : "/roadmaps"}>Continuer <Icon name="arrow_forward" /></Link>}
       </section>
+
+      {canShowFeedback ? (
+        <section className={styles.feedbackBanner} aria-label="Donner votre avis sur RoadmapAI">
+          <span className={styles.feedbackIcon} aria-hidden="true"><FeedbackIcon /></span>
+          <div>
+            <p className={styles.welcomeTitle}>Votre avis compte !</p>
+            <p>Vous avez généré votre première roadmap. Partagez votre ressenti en 3–4 min pour nous aider à améliorer RoadmapAI.</p>
+          </div>
+          <Button type="button" variant="outline" icon="arrow_forward" onClick={openFeedbackModal}>
+            Donner mon avis
+          </Button>
+        </section>
+      ) : null}
 
       <div className={styles.dashboardGrid}>
         <section className={styles.overviewGrid} aria-label="Vue d’ensemble">

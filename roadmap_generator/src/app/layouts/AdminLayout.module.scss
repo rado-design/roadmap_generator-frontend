@@ -10,10 +10,10 @@
 .brand small { color: #3e4850; font-size: 12px; line-height: 16px; }
 .sidebar nav { display: grid; gap: 4px; }
 .navLink,.logoutLink { display: flex; min-height: 44px; align-items: center; gap: 12px; padding: 12px 16px; border: 0; border-radius: 8px; background: transparent; color: #3e4850; font: 500 14px/20px Inter,system-ui,sans-serif; text-align: left; text-decoration: none; cursor: pointer; }
-.navLink :global(.material-symbols-outlined),.logoutLink :global(.material-symbols-outlined) { font-size: 20px; }
+.navLink :global(.material-symbols-outlined),.logoutLink :global(.material-symbols-outlined),.customNavIcon { font-size: 20px; }
 .navLink:hover { background: #eceef0; }
-.active { background: #0ea5e9; color: #fff; }
-.active:hover { background: #0ea5e9; color: #fff; }
+.active { background: #0ea5e9; color: #fff; --feedback-icon-accent: rgb(255 255 255 / 88%); }
+.active:hover { background: #0ea5e9; color: #fff; --feedback-icon-accent: rgb(255 255 255 / 88%); }
 .sidebarBottom { margin-top: auto; padding-top: 20px; }
 .logoutLink { width: 100%; color: #ba1a1a; }
 .logoutLink:hover { background: #ffe3e0; color: #9b1c1c; }
@@ -29,9 +29,9 @@
   .workspace { height: 100%; padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
   .main { padding: 24px 16px 40px; }
   .footer { padding: 20px 16px; }
-  .mobileNavigation { position: fixed; z-index: 1000; right: 0; bottom: 0; left: 0; display: grid; width: 100%; max-width: 100vw; grid-template-columns: repeat(4,minmax(0,1fr)); align-items: stretch; gap: 4px; box-sizing: border-box; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid #e0e3e5; background: #fff; box-shadow: 0 -4px 16px rgb(20 42 54 / 8%); }
-  .mobileNavLink { display: flex; min-width: 0; min-height: 54px; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 5px 2px; border-radius: 8px; color: #3e4850; font-size: 12px; font-weight: 500; line-height: 16px; text-decoration: none; }
-  .mobileNavLink :global(.material-symbols-outlined) { font-size: 21px; }
+  .mobileNavigation { position: fixed; z-index: 1000; right: 0; bottom: 0; left: 0; display: grid; width: 100%; max-width: 100vw; grid-template-columns: repeat(5,minmax(0,1fr)); align-items: stretch; gap: 4px; box-sizing: border-box; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid #e0e3e5; background: #fff; box-shadow: 0 -4px 16px rgb(20 42 54 / 8%); }
+  .mobileNavLink { display: flex; min-width: 0; min-height: 54px; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 5px 2px; border-radius: 8px; color: #3e4850; font-size: 11px; font-weight: 500; line-height: 15px; text-decoration: none; }
+  .mobileNavLink :global(.material-symbols-outlined), .mobileNavLink .customNavIcon { font-size: 21px; }
   .mobileNavLink:focus-visible { outline: 2px solid #006591; outline-offset: 1px; }
   .mobileActive,.mobileActive:hover { background: #c9e6ff; color: #004b6e; }
 }

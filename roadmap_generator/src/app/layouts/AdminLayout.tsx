@@ -5,13 +5,14 @@ import { apiClient } from "../../shared/lib/axios";
 import { queryClient } from "../../shared/lib/queryClient";
 import { useAuthStore } from "../../shared/lib/authStore";
 import { AppTopBar } from "../../shared/components/AppTopBar";
-import { Icon } from "../../shared/components/Icon";
+import { FeedbackIcon, Icon } from "../../shared/components/Icon";
 import { LogoutConfirmDialog } from "../../shared/components/LogoutConfirmDialog/LogoutConfirmDialog";
 import styles from "./AdminLayout.module.scss";
 
 const links = [
   { label: "Tableau de bord", mobileLabel: "Accueil", icon: "dashboard", href: "/admin", section: "dashboard", end: true },
   { label: "Utilisateurs", mobileLabel: "Utilisateurs", icon: "group", href: "/admin/users", section: "users", end: false },
+  { label: "Avis utilisateurs", mobileLabel: "Avis", icon: "thumbs_up_down", href: "/admin/feedback", section: "feedback", end: false },
   { label: "Paramètres", mobileLabel: "Paramètres", icon: "settings", href: "/admin/settings", section: "settings", end: false },
   { label: "Compte admin", mobileLabel: "Compte", icon: "verified_user", href: "/admin/account", section: "account", end: false },
 ];
@@ -54,7 +55,7 @@ export function AdminLayout({ children, activeSection = "dashboard", onSearch }:
       <div className={styles.shell}>
         <aside className={styles.sidebar} aria-label="Navigation administration">
           <div className={styles.brand}><span className={styles.brandIcon}><Icon name="verified_user" /></span><span><strong>Espace admin</strong><small>RoadmapAI</small></span></div>
-          <nav>{links.map(({ label, icon, href, section }) => <Link key={label} to={href} className={`${styles.navLink} ${activeSection === section ? styles.active : ""}`}><Icon name={icon} /><span>{label}</span></Link>)}</nav>
+          <nav>{links.map(({ label, icon, href, section }) => <Link key={label} to={href} className={`${styles.navLink} ${activeSection === section ? styles.active : ""}`}>{section === "feedback" ? <FeedbackIcon className={styles.customNavIcon} /> : <Icon name={icon} />}<span>{label}</span></Link>)}</nav>
           <div className={styles.sidebarBottom}><button type="button" className={styles.logoutLink} onClick={() => setLogoutOpen(true)}><Icon name="logout" />Déconnexion</button></div>
         </aside>
         <div className={styles.workspace}>
@@ -68,7 +69,7 @@ export function AdminLayout({ children, activeSection = "dashboard", onSearch }:
       <LogoutConfirmDialog open={logoutOpen} isLoading={logoutBusy} onConfirm={() => void logout()} onCancel={() => setLogoutOpen(false)} />
       {createPortal(
         <nav className={styles.mobileNavigation} aria-label="Navigation administration">
-          {links.map(({ mobileLabel, icon, href, end }) => <NavLink key={href} to={href} end={end} aria-label={mobileLabel} className={({ isActive }) => `${styles.mobileNavLink} ${isActive ? styles.mobileActive : ""}`.trim()}><Icon name={icon} /><span>{mobileLabel}</span></NavLink>)}
+          {links.map(({ mobileLabel, icon, href, section, end }) => <NavLink key={href} to={href} end={end} aria-label={mobileLabel} className={({ isActive }) => `${styles.mobileNavLink} ${isActive ? styles.mobileActive : ""}`.trim()}>{section === "feedback" ? <FeedbackIcon className={styles.customNavIcon} /> : <Icon name={icon} />}<span>{mobileLabel}</span></NavLink>)}
         </nav>,
         document.body,
       )}

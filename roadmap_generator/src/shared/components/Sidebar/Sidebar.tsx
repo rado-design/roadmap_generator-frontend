@@ -1,6 +1,7 @@
 import { NavLink } from "react-router";
 import { createPortal } from "react-dom";
-import { Icon } from "../Icon";
+import { useFeedbackEligibility, useFeedbackModalStore } from "../../../features/feedback";
+import { FeedbackIcon, Icon } from "../Icon";
 import styles from "./Sidebar.module.scss";
 
 const navigation = [
@@ -12,6 +13,9 @@ const navigation = [
 const mobileLabels = ["Accueil", "Roadmaps", "Ressources", "Paramètres"];
 
 export function Sidebar() {
+  const { canShowFeedback } = useFeedbackEligibility();
+  const openFeedbackModal = useFeedbackModalStore((state) => state.open);
+
   return (
     <>
       <aside className={styles.sidebar} aria-label="Navigation principale">
@@ -42,6 +46,16 @@ export function Sidebar() {
         </nav>
 
         <div className={styles.bottomNavigation}>
+          {canShowFeedback ? (
+            <button
+              className={`${styles.navLink} ${styles.feedbackNavButton}`}
+              type="button"
+              onClick={openFeedbackModal}
+            >
+              <FeedbackIcon className={styles.navIcon} />
+              <span>Donner mon avis</span>
+            </button>
+          ) : null}
           <button
             className={styles.navLink}
             type="button"

@@ -1,4 +1,4 @@
-export { Icon } from "./Icon";
+export { FeedbackIcon, Icon } from "./Icon";
 export { Input } from "./Input";
 export type { InputProps } from "./Input";
 export { Checkbox } from "./Checkbox";

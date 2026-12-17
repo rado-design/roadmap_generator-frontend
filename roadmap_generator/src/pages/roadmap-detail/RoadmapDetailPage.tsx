@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { AppLayout } from "../../app/layouts";
+import { useFeedbackEligibility, useFeedbackModalStore } from "../../features/feedback";
 import {
   useRoadmapDetail,
   useRoadmapLearnerProfile,
@@ -28,7 +29,7 @@ import {
   type RoadmapRevision,
 } from "../../features/roadmaps";
 import { Button } from "../../shared/components/Button";
-import { Icon } from "../../shared/components/Icon";
+import { FeedbackIcon, Icon } from "../../shared/components/Icon";
 import {
   RoadmapAdaptationLoader,
   TimedAdaptationLoader,
@@ -1452,6 +1453,8 @@ export function RoadmapDetailPage() {
   const { roadmapId: routeId } = useParams();
   const parsedId = Number(routeId);
   const roadmapId = Number.isSafeInteger(parsedId) && parsedId > 0 ? parsedId : null;
+  const { canShowFeedback } = useFeedbackEligibility();
+  const openFeedbackModal = useFeedbackModalStore((state) => state.open);
   const { data, isLoading, isError, error, refetch, isFetching } = useRoadmapDetail(roadmapId);
   const learnerProfileQuery = useRoadmapLearnerProfile(roadmapId);
   const revisionsQuery = useRoadmapRevisions(roadmapId);
@@ -1664,6 +1667,17 @@ export function RoadmapDetailPage() {
                   <Button className={styles.adaptButton} icon="auto_awesome" disabled={!orderedSteps.some((step) => step.progress.status === "todo")} onClick={() => setAdaptRoadmapOpen(true)}>Adapter la suite</Button>
                   {adaptationUndoError ? <p className={styles.adaptationUndoError} role="alert">{adaptationUndoError}</p> : null}
                   </>
+                ) : null}
+                {canShowFeedback && data.status === "ready" ? (
+                  <Button
+                    className={styles.feedbackButton}
+                    type="button"
+                    variant="outline"
+                    onClick={openFeedbackModal}
+                  >
+                    Donner mon avis
+                    <FeedbackIcon className={styles.feedbackButtonIcon} />
+                  </Button>
                 ) : null}
                 {archiveError ? <p className={styles.adaptationUndoError} role="alert">{archiveError}</p> : null}
               </div>

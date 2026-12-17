@@ -7,6 +7,7 @@ import { Footer } from "../../shared/components/Footer";
 import { AppTopBar } from "../../shared/components/AppTopBar";
 import { Sidebar } from "../../shared/components/Sidebar";
 import { LogoutConfirmDialog } from "../../shared/components/LogoutConfirmDialog/LogoutConfirmDialog";
+import { FeedbackSurveyDialog, useFeedbackModalStore } from "../../features/feedback";
 import styles from "./AppLayout.module.scss";
 
 interface AppLayoutProps {
@@ -45,6 +46,7 @@ export function AppLayout({
     setLogoutError(undefined);
     try {
       await apiClient.post("api/v1/auth/logout");
+      useFeedbackModalStore.getState().close();
       queryClient.clear();
       clearAccessToken();
       navigate("/login", { replace: true });
@@ -87,6 +89,8 @@ export function AppLayout({
         onConfirm={() => void handleLogout()}
         onCancel={() => setLogoutConfirmOpen(false)}
       />
+
+      <FeedbackSurveyDialog />
 
       <div className={styles.desktopFooter}>
         <Footer />
