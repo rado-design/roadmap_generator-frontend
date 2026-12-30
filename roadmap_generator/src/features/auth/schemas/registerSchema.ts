@@ -17,11 +17,11 @@ export const registerSchema = z.object({
   password: z
     .string()
     .min(8, "Le mot de passe doit contenir au moins 8 caractères"),
-  acceptTerms: z
+  /*acceptTerms: z
     .boolean()
     .refine((value) => value === true, {
       message: "Vous devez accepter les conditions d'utilisation",
-    }),
+    }),*/
 });
 
 export type RegisterFormValues = z.infer<typeof registerSchema>;
