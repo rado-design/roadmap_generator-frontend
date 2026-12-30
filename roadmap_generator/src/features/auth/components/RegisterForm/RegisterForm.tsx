@@ -28,7 +28,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
       firstName: "",
       email: "",
       password: "",
-      acceptTerms: false,
+      /*acceptTerms: false,*/
     },
   });
 
